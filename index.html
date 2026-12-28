@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAIF Printing Press | Custom print, packaging and drinkware</title>
+<meta name="description" content="NAIF Printing Press: custom offset printing, packaging and promotional drinkware. Preview artwork and finishes in 3D, then request a quote.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%23929699' stroke-width='2.4'/%3E%3Cpath d='M20 5.5A14.5 14.5 0 0 0 20 34.5' fill='none' stroke='%23373E40' stroke-width='1.8'/%3E%3Cpath d='M20 5.5A14.5 14.5 0 0 1 20 34.5' fill='none' stroke='%23EC0909' stroke-width='1.8'/%3E%3Cpath d='M11 25V15.5l7.2 9.5V15.5' fill='none' stroke='%23EC0909' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18.8 14.2h7.6a3.4 3.4 0 0 1 0 6.8h-5.6v4' fill='none' stroke='%23373E40' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<!-- ==================================================================
+     styles.css
+     Change the :root values to re-theme the page and the 3D studio.
+=================================================================== -->
+<style>
+:root {
+  /* Studio (matte white, silver & crimson red from NP logo) */
+  --studio-950: #E5E8EB;
+  --studio-900: #F0F2F4;
+  --studio-800: #F7F8F9;
+  --studio-700: #FFFFFF;
+  --studio-floor: #F1F3F5;
+  --studio-pedestal: #F8F9FA;
+  --studio-tick: #8C9296;
+  --studio-rim: #FFD4D4;
+
+  /* Paper (crisp matte white & platinum) */
+  --paper: #FFFFFF;
+  --paper-alt: #F6F7F8;
+  --paper-warm: #ECEEF1;
+  --surface-card: rgba(255, 255, 255, .94);
+  --surface-pill: rgba(246, 247, 248, .95);
+  --rule: #DCE0E4;
+
+  /* Text */
+  --ink: #222629;
+  --ink-soft: #5E656A;
+  --on-dark: #222629;
+  --on-dark-soft: #5E656A;
+
+  /* NAIF NP Logo Accents */
+  --accent: #EC0909;
+  --accent-hover: #CC0606;
+  --accent-bright: #FF3B3B;
+  --accent-2: #373E40;
+  --leaf: #EC0909;
+  --error: #B80606;
+  --brand-grad: #EC0909;
+
+  /* Matte Architectural Surfaces (zero milky gloss) */
+  --glass: rgba(255, 255, 255, .94);
+  --glass-line: #DCE0E4;
+  --glass-hover: rgba(236, 9, 9, .06);
+
+  /* Shape and motion */
+  --r-panel: 18px;
+  --r-field: 12px;
+  --header-h: 72px;
+  --gutter: max(24px, calc((100% - 1320px) / 2));
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --font: "DM Sans", Inter, system-ui, sans-serif;
+  --serif: "DM Sans", Inter, system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --studio-950: #0C0E10;
+  --studio-900: #121518;
+  --studio-800: #181C20;
+  --studio-700: #22272D;
+  --studio-floor: #14171A;
+  --studio-pedestal: #202429;
+  --studio-tick: #788087;
+  --studio-rim: #FF8A8A;
+
+  --paper: #0F1114;
+  --paper-alt: #16191D;
+  --paper-warm: #121518;
+  --surface-card: rgba(22, 25, 29, .94);
+  --surface-pill: rgba(28, 32, 37, .96);
+  --rule: #282D34;
+
+  --ink: #F2F4F7;
+  --ink-soft: #9AA2AA;
+  --on-dark: #F2F4F7;
+  --on-dark-soft: #9AA2AA;
+
+  --accent: #F01616;
+  --accent-hover: #FF3333;
+  --accent-2: #D5D9DD;
+  --brand-grad: #F01616;
+
+  --glass: rgba(20, 23, 27, .94);
+  --glass-line: #2B3138;
+  --glass-hover: rgba(240, 22, 22, .12);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+body.is-locked { overflow: hidden; }
+h1, h2, h3, p, dl, dd, ul, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+canvas, svg { display: block; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+.light :focus-visible { outline-color: var(--leaf); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip {
+  position: fixed; left: 16px; top: -80px; z-index: 100;
+  background: var(--accent-2); color: var(--ink);
+  padding: 12px 18px; border-radius: var(--r-field); font-weight: 700;
+}
+.skip:focus { top: 12px; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .06);
+}
+[data-theme="dark"] .glass {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .38);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 700; font-size: .9375rem; text-decoration: none; white-space: nowrap;
+  transition: background-color .2s, color .2s, border-color .2s, transform .2s var(--ease);
+}
+.btn:active { transform: scale(.98); }
+.btn-primary {
+  background: var(--accent); color: #FFFFFF;
+  border: 1px solid transparent;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { border: 1px solid var(--rule); color: var(--ink); background: var(--paper); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-ink:hover { opacity: .88; }
+.btn-line { border: 1px solid var(--ink); color: var(--ink); }
+.btn-line:hover { background: var(--ink); color: var(--paper); }
+
+/* Theme Toggle Button */
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.theme-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-btn .i-sun { display: none; }
+[data-theme="dark"] .theme-btn .i-moon { display: none; }
+[data-theme="dark"] .theme-btn .i-sun { display: block; }
+
+/* ---------- Preloader (Rotating 3D Coffee Cup) ---------- */
+body.is-loading { overflow: hidden; }
+.preloader-bg {
+  position: fixed; inset: 0; z-index: 75;
+  background: var(--studio-800);
+  transition: opacity .75s var(--ease), visibility 0s .75s;
+}
+.preloader-hud {
+  position: fixed; inset: 0; z-index: 82; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: clamp(24px, 4vh, 42px) 24px;
+  transition: opacity .65s var(--ease), transform .65s var(--ease), visibility 0s .65s;
+}
+.preloader-hud > * { pointer-events: auto; }
+.preloader-top { text-align: center; }
+.preloader-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: .9375rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+}
+.preloader-brand svg { width: 32px; height: 32px; }
+.preloader-sub {
+  margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink-soft);
+}
+.preloader-bottom {
+  width: min(340px, 86vw); text-align: center;
+  background: var(--surface-card); border: 1px solid var(--rule);
+  padding: 16px 20px; border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .07);
+}
+.preloader-design-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  font-size: .8125rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.preloader-design-name { color: var(--accent); font-family: var(--serif); font-style: italic; font-size: 1.15rem; text-transform: none; letter-spacing: 0; }
+.preloader-pct { font-variant-numeric: tabular-nums; color: var(--ink); }
+.preloader-track {
+  margin-top: 10px; height: 3px; width: 100%; border-radius: 99px;
+  background: rgba(55, 62, 64, .14); overflow: hidden;
+}
+.preloader-bar {
+  height: 100%; width: 0%; border-radius: 99px;
+  background: var(--brand-grad);
+  transition: width .22s linear;
+}
+.preloader-skip {
+  margin-top: 10px; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px;
+}
+.preloader-skip:hover { color: var(--ink); }
+body.is-loading .stage { z-index: 78; }
+body:not(.is-loading) .preloader-bg,
+body:not(.is-loading) .preloader-hud {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+body:not(.is-loading) .preloader-hud { transform: translateY(-10px); }
+
+/* ---------- Header ---------- */
+.header {
+  position: fixed; inset: 0 0 auto; z-index: 40;
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  color: var(--on-dark);
+  border-width: 0 0 1px;
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand-name { font-weight: 800; font-size: 1.0625rem; letter-spacing: -.01em; line-height: 1.15; white-space: nowrap; }
+.nav { display: flex; align-items: center; gap: 6px; }
+.nav a:not(.btn) {
+  padding: 10px 14px; border-radius: 999px;
+  text-decoration: none; font-weight: 600; font-size: .9375rem;
+  transition: background-color .2s;
+}
+.nav a:not(.btn):hover { background: var(--glass-hover); }
+.nav .btn { min-height: 44px; margin-left: 8px; }
+.burger { display: none; width: 44px; height: 44px; border-radius: 50%; place-items: center; }
+.burger:hover { background: var(--glass-hover); }
+
+.drawer {
+  position: fixed; inset: 0 0 0 auto; z-index: 60;
+  width: min(360px, 88vw);
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink); border-left: 1px solid var(--rule);
+  transform: translateX(100%); visibility: hidden;
+  transition: transform .35s var(--ease), visibility 0s .35s;
+}
+.drawer.is-open { transform: none; visibility: visible; transition: transform .35s var(--ease); }
+.drawer-close { align-self: flex-end; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.drawer-close:hover { background: var(--glass-hover); }
+.drawer a:not(.btn) {
+  display: block; padding: 16px 4px;
+  font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+.drawer .btn { margin-top: 24px; }
+.scrim {
+  position: fixed; inset: 0; z-index: 50; background: rgba(28, 24, 20, .35);
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.scrim.is-open { opacity: 1; pointer-events: auto; }
+
+/* ---------- Hero / 3D showcase ---------- */
+.hero {
+  position: relative;
+  height: 100vh; height: 100svh; min-height: 600px;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(60% 62% at var(--stage-x, 60%) var(--stage-y, 46%), var(--studio-700) 0%, var(--studio-800) 56%, var(--studio-950) 100%);
+}
+.hero::before, .hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+}
+.hero::before { display: none; }
+.hero::after { display: none; }
+.stage {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity .9s var(--ease); cursor: grab; touch-action: pan-y;
+}
+.stage.is-ready { opacity: 1; }
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { outline-offset: -6px; }
+.stage-message {
+  position: absolute; left: var(--stage-x, 50%); top: var(--stage-y, 40%); z-index: 2;
+  transform: translate(-50%, -50%);
+  width: min(300px, 80%); text-align: center; color: var(--ink-soft); font-size: .9375rem;
+}
+.hero-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .7s var(--ease); }
+body.is-loading .hero-ui { opacity: 0; }
+.hero-ui > * { pointer-events: auto; }
+
+@keyframes cinemaRise {
+  from { opacity: 0; transform: translateY(26px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.copy {
+  position: absolute; left: var(--gutter);
+  top: calc(var(--header-h) + (100% - var(--header-h) - 60px) / 2);
+  transform: translateY(-50%);
+  width: max-content; max-width: 33%;
+  pointer-events: none;
+}
+.copy a, .copy button { pointer-events: auto; }
+.eyebrow {
+  display: inline-block; margin-bottom: 14px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--accent-2);
+}
+.copy h1 {
+  font-weight: 800;
+  font-size: clamp(2.65rem, min(5.4vw, 10vh), 5.25rem);
+  line-height: .97; letter-spacing: -.035em;
+  color: var(--ink);
+}
+.copy h1 em {
+  font-family: var(--serif); font-style: italic; font-weight: 600;
+  color: var(--accent); letter-spacing: -.01em; font-size: 1.08em;
+}
+.copy h1 > span, .copy h1 > span > span { display: block; }
+.copy h1 > span:nth-child(1) { animation: cinemaRise .85s .06s var(--ease) both; }
+.copy h1 > span:nth-child(2) { animation: cinemaRise .85s .18s var(--ease) both; }
+.copy p { margin-top: 22px; max-width: 23rem; color: var(--ink-soft); font-size: 1.0313rem; animation: cinemaRise .85s .3s var(--ease) both; }
+.copy-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; animation: cinemaRise .85s .42s var(--ease) both; }
+.only-dock { display: none; }
+
+.pills {
+  position: absolute; bottom: 28px; left: var(--stage-x, 60%);
+  transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 5px; border-radius: 999px;
+}
+.pills button {
+  min-height: 44px; padding: 0 18px; border-radius: 999px;
+  font-weight: 600; font-size: .9375rem; white-space: nowrap;
+  transition: background-color .25s, color .25s;
+}
+.pills button:hover { background: var(--glass-hover); }
+.pills button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.panel {
+  position: absolute; right: var(--gutter);
+  top: calc(var(--header-h) + (100% - var(--header-h)) / 2);
+  transform: translateY(-50%);
+  width: 256px; max-height: calc(100% - var(--header-h) - 32px); overflow: auto;
+  padding: 18px; border-radius: var(--r-panel);
+  transition: width .25s var(--ease), padding .25s var(--ease), border-radius .25s var(--ease);
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.panel-min {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 0 8px; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; color: var(--ink-soft);
+  border: 1px solid var(--rule); background: var(--paper);
+  transition: border-color .2s, color .2s;
+}
+.panel-min:hover { border-color: var(--accent); color: var(--accent); }
+.panel-min .lbl-open { display: none; }
+.panel.is-minimized {
+  top: calc(var(--header-h) + 14px); transform: none;
+  width: auto; padding: 6px 10px; border-radius: 999px; overflow: visible;
+}
+.panel.is-minimized > :not(.panel-head),
+.panel.is-minimized .panel-head h2 { display: none; }
+.panel.is-minimized .panel-min { border-color: transparent; background: transparent; padding: 0 4px; color: var(--ink); }
+.panel.is-minimized .panel-min .lbl-open { display: inline; }
+.panel.is-minimized .panel-min .i-min { display: none; }
+.panel:not(.is-minimized) .panel-min .i-max { display: none; }
+.panel h2, .panel h3 { font-size: .9375rem; font-weight: 700; line-height: 1.4; }
+.panel h3 { margin-top: 18px; }
+.designs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.design {
+  display: block; text-align: left; border-radius: 12px; padding: 3px;
+  border: 2px solid transparent; font-size: .8125rem; font-weight: 600;
+  transition: border-color .2s, background-color .2s;
+}
+.design:hover { background: var(--glass-hover); }
+.design canvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; border: 1px solid rgba(28, 24, 20, .08); }
+.design span { display: block; padding: 5px 4px 3px; line-height: 1.25; }
+.design[aria-pressed="true"] { border-color: var(--accent); background: rgba(236, 9, 9, .05); }
+.design-wide {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 10px; padding: 4px;
+}
+.design-wide canvas { width: 56px; flex: none; aspect-ratio: 3 / 2; }
+.design-wide span { padding: 0 4px 0 0; }
+.upload {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; margin-top: 8px; padding: 0 12px;
+  border: 1px dashed rgba(55, 62, 64, .35); border-radius: 12px;
+  font-size: .875rem; font-weight: 600; cursor: pointer; transition: background-color .2s;
+}
+.upload:hover { background: var(--glass-hover); }
+.upload.is-active { border: 2px solid var(--accent); background: rgba(236, 9, 9, .05); }
+.upload:focus-within { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 10px; padding: 4px; border-radius: 999px; background: rgba(55, 62, 64, .08); }
+.segments button { min-height: 40px; border-radius: 999px; font-size: .875rem; font-weight: 600; transition: background-color .2s, color .2s; }
+.segments button:hover { background: var(--glass-hover); }
+.segments button[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
+.finish-note { margin-top: 10px; min-height: 2.9em; font-size: .8125rem; line-height: 1.45; color: var(--ink-soft); }
+.view-tools { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.view-tools button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: background-color .2s; }
+.view-tools button:hover { background: var(--glass-hover); }
+
+/* ---------- Shared section layout ---------- */
+.section { padding: clamp(72px, 9vw, 128px) var(--gutter); scroll-margin-top: calc(var(--header-h) - 8px); }
+.section-head { max-width: 46rem; margin-bottom: clamp(36px, 5vw, 60px); }
+.section-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; max-width: none; }
+.section-head-row .section-copy { max-width: 42rem; }
+.section h2 { font-size: clamp(2rem, 4.2vw, 3.35rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.section h2 em { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--accent); }
+.section-head p { margin-top: 16px; font-size: 1.0938rem; color: var(--ink-soft); max-width: 38rem; }
+
+/* ---------- Selected Work Showcase ---------- */
+.work-section { background: var(--paper); border-top: 1px solid var(--rule); }
+.work-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-btn {
+  min-height: 42px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--paper-alt);
+  font-size: .875rem; font-weight: 600; color: var(--ink-soft);
+  transition: all .2s var(--ease);
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--ink); }
+.filter-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.work-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 2.5vw, 34px); }
+.work-card {
+  display: flex; flex-direction: column; border-radius: var(--r-panel); overflow: hidden;
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .25s;
+}
+.work-card:hover { transform: translateY(-4px); border-color: rgba(236, 9, 9, .45); box-shadow: 0 18px 36px rgba(0, 0, 0, .08); }
+.work-visual { aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: var(--paper-warm); position: relative; }
+.work-visual canvas { width: 100%; height: 100%; transition: transform .6s var(--ease); }
+.work-card:hover .work-visual canvas { transform: scale(1.03); }
+.work-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+.work-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.work-card h3 { margin-top: 10px; font-size: 1.3125rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.work-card p { margin-top: 8px; font-size: .9375rem; color: var(--ink-soft); }
+.work-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.work-tags span {
+  font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--rule); color: var(--ink-soft);
+}
+.work-card .text-link { margin-top: auto; padding-top: 16px; }
+
+/* ---------- Product Lineup ---------- */
+.products-section { background: var(--paper-alt); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.catalogue { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2vw, 24px); }
+.product-card {
+  display: flex; flex-direction: column; padding: 26px 24px; border-radius: var(--r-panel);
+  background: var(--paper); border: 1px solid var(--rule);
+  transition: border-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease);
+}
+.product-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 18px 42px rgba(42, 30, 10, .07); }
+.product-num { font-family: var(--serif); font-style: italic; font-size: 1.5rem; font-weight: 600; color: var(--accent); line-height: 1; }
+.product-card h3 { margin-top: 14px; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.product-card > p { margin-top: 8px; font-size: .9375rem; color: var(--ink-soft); }
+.product-specs { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); display: grid; gap: 8px; font-size: .875rem; }
+.product-specs div { display: flex; justify-content: space-between; gap: 12px; }
+.product-specs dt { color: var(--ink-soft); }
+.product-specs dd { font-weight: 700; text-align: right; }
+.product-actions { margin-top: auto; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.product-actions .btn { min-height: 42px; padding: 0 16px; font-size: .875rem; flex: 1; }
+
+/* ---------- Process Strip ---------- */
+.process {
+  margin-top: clamp(48px, 6vw, 76px); padding-top: clamp(32px, 4vw, 48px);
+  border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+}
+.process-step span {
+  display: inline-block; font-family: var(--serif); font-style: italic; font-size: 1.375rem; font-weight: 600; color: var(--accent);
+}
+.process-step h4 { margin: 8px 0 0; font-size: 1.0625rem; font-weight: 800; }
+.process-step p { margin-top: 6px; font-size: .9375rem; color: var(--ink-soft); }
+
+/* ---------- Services ---------- */
+.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(24px, 3.2vw, 48px); }
+.service { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; }
+.specimen { aspect-ratio: 4 / 3; width: 100%; border-radius: var(--r-panel); overflow: hidden; background: var(--paper-alt); border: 1px solid var(--rule); }
+.specimen canvas, .specimen svg { width: 100%; height: 100%; }
+#loupe { cursor: none; touch-action: pan-y; }
+.service h3 { margin-top: 24px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.service > p { margin-top: 10px; color: var(--ink-soft); }
+.service dl { margin-top: 20px; }
+.service dl div { padding: 12px 0; border-top: 1px solid var(--rule); }
+.service dt { font-weight: 700; }
+.service dd { color: var(--ink-soft); font-size: .9375rem; }
+.text-link {
+  justify-self: start; min-height: 44px; margin-top: 8px;
+  font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px;
+  text-decoration-color: var(--accent); transition: text-decoration-color .2s;
+}
+.text-link:hover { text-decoration-color: currentColor; }
+
+/* ---------- Materials ---------- */
+.materials { background: var(--studio-900); color: var(--ink); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.materials .section-head p { color: var(--ink-soft); }
+.swatches { display: flex; gap: 8px; height: 440px; }
+.swatch {
+  --mx: 30%; --my: 25%;
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+  border-radius: 16px; color: var(--ink); isolation: isolate;
+  border: 1px solid var(--rule);
+  transition: flex-grow .55s var(--ease), height .45s var(--ease);
+}
+.swatch.is-open { flex-grow: 3.4; }
+.swatch::before, .swatch::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.swatch::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain, 0);
+}
+.swatch::after { display: none; }
+.sw-cotton { background: #F8F8F9; --grain: .24; }
+.sw-art { background: #FFFFFF; }
+.sw-board { background: #DFE3E7; --grain: .28; }
+.sw-kraft {
+  background:
+    repeating-linear-gradient(90deg, rgba(72, 44, 18, .12) 0 4px, rgba(255, 232, 200, .08) 4px 8px),
+    #B68656;
+  --grain: .42;
+}
+.sw-steel { background: #373E40; --grain: .2; color: #FFFFFF; }
+.sw-foil {
+  background: linear-gradient(115deg, #A3A8AD 0%, #E7EAED 28%, #B4B9BE 54%, #ECEFF2 78%, #989EA3 100%);
+}
+[data-theme="dark"] .sw-cotton { color: #222629; }
+[data-theme="dark"] .sw-art { color: #222629; }
+[data-theme="dark"] .sw-board { color: #222629; }
+[data-theme="dark"] .sw-kraft { color: #222629; }
+[data-theme="dark"] .sw-foil { color: #222629; }
+.swatch-toggle { display: block; width: 100%; padding: 20px 18px; text-align: left; font-weight: 800; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.01em; transition: font-size .4s var(--ease); }
+.swatch-toggle::after { content: ""; position: absolute; inset: 0; }
+.swatch-toggle:focus-visible { outline: 0; }
+.swatch-toggle:focus-visible::after { outline: 3px solid var(--accent-2); outline-offset: -5px; border-radius: 16px; }
+.swatch.is-open .swatch-toggle { font-size: 1.5rem; }
+.swatch-body {
+  position: absolute; z-index: 1; left: 18px; bottom: 20px; width: 290px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s, visibility 0s .2s;
+}
+.swatch.is-open .swatch-body { opacity: 1; visibility: visible; transition: opacity .35s .2s; }
+.swatch-body p { font-weight: 500; line-height: 1.5; }
+.swatch-body .btn { margin-top: 16px; min-height: 44px; border: 1.5px solid currentColor; pointer-events: auto; }
+.swatch-body .btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---------- Quote ---------- */
+.quote { background: var(--paper); }
+.quote-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.form { display: grid; gap: 32px; }
+.form legend, .form label.field-label { display: block; padding: 0; margin-bottom: 10px; font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span {
+  display: flex; align-items: center; min-height: 48px; padding: 0 18px;
+  background: var(--paper-alt); border: 1px solid var(--rule); border-radius: var(--r-field);
+  font-weight: 600; transition: background-color .2s, color .2s, border-color .2s;
+}
+.choice input:hover + span { border-color: var(--accent); }
+.choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+.quantity { display: flex; flex-wrap: wrap; gap: 8px; }
+.input {
+  width: 100%; min-height: 52px; padding: 12px 16px;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-field);
+  transition: border-color .2s;
+}
+.input:hover { border-color: var(--accent); }
+.input[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+.quantity .input { width: 140px; min-height: 48px; font-weight: 700; }
+.quick {
+  min-height: 48px; padding: 0 14px; border-radius: var(--r-field); font-weight: 600;
+  color: var(--ink-soft); transition: background-color .2s, color .2s;
+}
+.quick:hover { background: var(--paper-alt); color: var(--ink); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+textarea.input { min-height: 120px; resize: vertical; }
+.error { margin-top: 8px; color: var(--error); font-size: .9375rem; font-weight: 600; }
+.form .btn { justify-self: start; min-height: 54px; padding: 0 30px; }
+
+.ticket { position: sticky; top: calc(var(--header-h) + 24px); overflow: hidden; border-radius: var(--r-panel); background: var(--paper-alt); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 24px 54px rgba(35, 40, 42, .08); }
+.ticket-in { padding: 28px; }
+.ticket h3 { font-size: 1.0625rem; font-weight: 700; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+.ticket-main { margin-top: 18px; font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ticket dl { margin-top: 24px; }
+.ticket dl div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.ticket dt { color: var(--ink-soft); }
+.ticket dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.colour-bar { display: grid; grid-template-columns: repeat(8, 1fr); height: 14px; }
+
+.confirm { display: grid; gap: 20px; justify-items: start; padding: clamp(28px, 4vw, 48px); border-radius: var(--r-panel); background: var(--paper-alt); border: 1px solid var(--rule); }
+.confirm:focus { outline: 0; }
+.confirm h3 { font-size: clamp(1.625rem, 3vw, 2.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -.025em; }
+.confirm p { color: var(--ink-soft); max-width: 34rem; }
+.confirm pre { width: 100%; margin: 0; padding: 18px; border-radius: var(--r-field); background: var(--paper); border: 1px solid var(--rule); font: 500 .9375rem/1.7 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.confirm-tick { width: 52px; height: 52px; border-radius: 50%; background: var(--brand-grad); display: grid; place-items: center; }
+.confirm-tick path { stroke: #FFFFFF; stroke-dasharray: 30; animation: tick .5s .1s var(--ease) both; }
+@keyframes tick { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Footer ---------- */
+.footer { padding: 48px var(--gutter) calc(48px + env(safe-area-inset-bottom)); background: var(--paper-warm); color: var(--ink); border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: center; justify-content: space-between; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.footer nav a { padding: 10px 0; font-weight: 600; text-decoration: none; }
+.footer nav a:hover { color: var(--accent-2); text-decoration: underline; text-underline-offset: 5px; }
+.footer small { width: 100%; font-size: .875rem; color: var(--ink-soft); }
+
+/* ---------- Tablet: stacked swatches, compact nav ---------- */
+@media (max-width: 1120px) {
+  .catalogue { grid-template-columns: repeat(2, 1fr); }
+  .work-grid { grid-template-columns: repeat(2, 1fr); }
+  .process { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1023px) {
+  .swatches { flex-direction: column; height: auto; }
+  .swatch { flex: none; height: 64px; }
+  .swatch.is-open { height: 260px; }
+  .swatch-body { width: min(420px, calc(100% - 36px)); }
+}
+
+/* ---------- Docked hero: mobile-first 3D viewing + minimizable side controls ---------- */
+.mobile-tools { display: none; }
+@media (max-width: 899px) {
+  :root { --header-h: 58px; --gutter: 16px; }
+  .nav { display: none; }
+  .burger { display: grid; }
+  .hero { min-height: 580px; }
+  .hero-ui {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .mobile-tools {
+    position: absolute; top: calc(var(--header-h) + 10px); left: 10px; z-index: 4;
+    display: flex; flex-direction: column; gap: 3px; padding: 4px;
+    border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .08);
+  }
+  .mobile-tools button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+  .mobile-tools button:active { background: var(--glass-hover); }
+  .pills, .copy { position: static; transform: none; width: 100%; max-width: 560px; }
+  .pills { order: 1; padding: 4px; overflow-x: auto; scrollbar-width: none; justify-content: space-between; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pills button { flex: 1 0 auto; min-height: 36px; padding: 0 12px; font-size: .8125rem; }
+  .copy {
+    order: 2; padding: 10px 14px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: auto; background: var(--glass); border: 1px solid var(--glass-line);
+  }
+  .copy .eyebrow, .copy p { display: none; }
+  .copy h1 { font-size: clamp(1.125rem, 4.6vw, 1.45rem); line-height: 1.1; }
+  .copy h1 > span, .copy h1 > span > span { display: inline; }
+  .copy-actions { margin-top: 0; flex-wrap: nowrap; flex: none; }
+  .copy-actions .btn { min-height: 38px; padding: 0 14px; font-size: .8125rem; }
+  .only-dock, .only-wide { display: none; }
+
+  /* Minimizable side controls right inside the 3D view */
+  .panel {
+    position: absolute; right: 10px; top: calc(var(--header-h) + 10px); transform: none;
+    width: 146px; max-height: calc(100% - var(--header-h) - 122px);
+    padding: 10px; border-radius: 16px; z-index: 4;
+  }
+  .panel.is-minimized {
+    top: calc(var(--header-h) + 10px); right: 10px; width: auto; padding: 6px 12px; border-radius: 999px;
+  }
+  .panel h2, .panel h3 { font-size: .78rem; }
+  .panel h3 { margin-top: 10px; }
+  .designs { grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
+  .design { padding: 2px; border-radius: 8px; font-size: .6875rem; }
+  .design span { padding: 3px 2px 1px; line-height: 1.15; }
+  .design-wide { flex-direction: row; gap: 6px; padding: 3px; }
+  .design-wide canvas { width: 34px; }
+  .upload { min-height: 34px; margin-top: 6px; padding: 0 6px; font-size: .72rem; gap: 4px; }
+  .upload svg { width: 14px; height: 14px; flex: none; }
+  .segments { margin-top: 6px; padding: 3px; }
+  .segments button { min-height: 30px; font-size: .72rem; }
+  .finish-note, .panel .view-tools { display: none; }
+
+  .services { grid-template-columns: 1fr; gap: 56px; }
+  .service { display: block; }
+  .work-grid, .catalogue, .process { grid-template-columns: 1fr; }
+  .quote-grid { grid-template-columns: 1fr; }
+  .ticket { position: static; }
+}
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .form .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .75s var(--ease), transform .75s var(--ease); }
+.reveal.is-revealed { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+
+<body class="is-loading">
+<a class="skip" href="#work">Skip to selected work</a>
+
+<!-- ============ Rotating 3D Coffee Cup Preloader ============ -->
+<div class="preloader-bg" id="preloader-bg" aria-hidden="true"></div>
+<div class="preloader-hud" id="preloader-hud" role="status" aria-live="polite">
+  <div class="preloader-top">
+    <div class="preloader-brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#929699" stroke-width="2.2"/><path d="M20 5.5A14.5 14.5 0 0 0 20 34.5" fill="none" stroke="#373E40" stroke-width="1.6"/><path d="M20 5.5A14.5 14.5 0 0 1 20 34.5" fill="none" stroke="#EC0909" stroke-width="1.6"/><path d="M11 25V15.5l7.2 9.5V15.5" fill="none" stroke="#EC0909" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 14.2h7.6a3.4 3.4 0 0 1 0 6.8h-5.6v4" fill="none" stroke="#373E40" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>NAIF Printing Press</span>
+    </div>
+    <p class="preloader-sub">Atelier of Print &amp; Packaging</p>
+  </div>
+  <div class="preloader-bottom">
+    <div class="preloader-design-row">
+      <span class="preloader-design-name" id="preloader-design">Coffee Cup</span>
+      <span class="preloader-pct" id="preloader-pct">0%</span>
+    </div>
+    <div class="preloader-track"><div class="preloader-bar" id="preloader-bar"></div></div>
+    <button class="preloader-skip" type="button" id="preloader-skip">Enter studio</button>
+  </div>
+</div>
+
+<header class="header glass" id="header">
+  <a class="brand" href="#showcase" aria-label="NAIF Printing Press, back to top">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#929699" stroke-width="2.2"/><path d="M20 5.5A14.5 14.5 0 0 0 20 34.5" fill="none" stroke="#373E40" stroke-width="1.6"/><path d="M20 5.5A14.5 14.5 0 0 1 20 34.5" fill="none" stroke="#EC0909" stroke-width="1.6"/><path d="M11 25V15.5l7.2 9.5V15.5" fill="none" stroke="#EC0909" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 14.2h7.6a3.4 3.4 0 0 1 0 6.8h-5.6v4" fill="none" stroke="#373E40" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand-name">NAIF Printing Press</span>
+  </a>
+  <div class="header-actions">
+    <nav class="nav" aria-label="Main">
+      <a href="#showcase">3D Studio</a>
+      <a href="#work">Work</a>
+      <a href="#products">Products</a>
+      <a href="#services">Services</a>
+      <a href="#materials">Materials</a>
+      <a class="btn btn-primary" href="#quote">Request a Quote</a>
+    </nav>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" inert>
+  <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <nav aria-label="Mobile">
+    <a href="#showcase">3D Studio</a>
+    <a href="#work">Selected Work</a>
+    <a href="#products">Products</a>
+    <a href="#services">Services</a>
+    <a href="#materials">Materials</a>
+  </nav>
+  <a class="btn btn-primary" href="#quote">Request a Quote</a>
+</aside>
+
+<main>
+  <!-- ============ 3D showcase ============ -->
+  <section class="hero" id="showcase" aria-label="3D showcase">
+    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="3D product preview. Drag, or use the left and right arrow keys, to turn it."></canvas>
+    <p class="stage-message" id="stage-message" role="status">Setting up the studio…</p>
+
+    <div class="hero-ui" id="hero-ui">
+      <div class="copy" id="copy">
+        <span class="eyebrow">Bespoke Print &amp; Packaging Studio</span>
+        <h1><span><span>Precision</span> <span>Print.</span></span> <span><em>Tangible</em> <span>Craft.</span></span></h1>
+        <p>Custom coffee cups, bespoke cartons, and precision foil stationery crafted in-house for hospitality and retail brands.</p>
+        <div class="copy-actions">
+          <a class="btn btn-primary" href="#quote" data-quote-active>Quote this item</a>
+          <a class="btn btn-ghost only-wide" href="#work">Explore our work</a>
+        </div>
+      </div>
+
+      <div class="mobile-tools" aria-label="3D view controls">
+        <button type="button" data-view="in" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" data-view="out" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" data-view="reset" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13.5"/></svg></button>
+        <button type="button" data-view="turn" aria-label="Turntable motion" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z" hidden style="display:none"/></svg></button>
+      </div>
+
+      <div class="pills glass" id="pills" role="group" aria-label="Choose a product">
+        <button type="button" data-product="cup" aria-pressed="true">Coffee Cup</button>
+        <button type="button" data-product="tumbler" aria-pressed="false">Tumbler</button>
+        <button type="button" data-product="box" aria-pressed="false">Packaging Box</button>
+        <button type="button" data-product="cards" aria-pressed="false">Foil Cards</button>
+      </div>
+
+      <div class="panel glass" id="panel" role="group" aria-label="Live artwork preview">
+        <div class="panel-head">
+          <h2>Live artwork</h2>
+          <button class="panel-min" id="panel-min" type="button" aria-label="Minimize design controls" aria-expanded="true">
+            <span class="lbl-open">Customize</span>
+            <svg class="i-min" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            <svg class="i-max" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <div class="designs" id="designs"></div>
+        <label class="upload" id="upload-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <span id="upload-text">Try your own logo</span>
+          <input class="sr-only" type="file" id="upload" accept="image/*">
+        </label>
+        <h3>Finish</h3>
+        <div class="segments" id="finishes" role="group" aria-label="Surface finish">
+          <button type="button" data-finish="matte" aria-pressed="false">Matte</button>
+          <button type="button" data-finish="gloss" aria-pressed="true">Glossy</button>
+          <button type="button" data-finish="foil" aria-pressed="false">Foil</button>
+        </div>
+        <p class="finish-note" id="finish-note" aria-live="polite"></p>
+        <div class="view-tools">
+          <button type="button" data-view="out" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" data-view="in" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button type="button" data-view="reset" aria-label="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13.5"/></svg></button>
+          <button type="button" data-view="turn" aria-label="Turntable motion" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z" hidden style="display:none"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Selected Work Showcase ============ -->
+  <section class="section work-section light" id="work">
+    <div class="section-head section-head-row reveal">
+      <div class="section-copy">
+        <span class="eyebrow">Selected Commissions</span>
+        <h2>Crafted in press, <em>finished</em> to impress</h2>
+        <p>A curated look at recent packaging, café drinkware, and precision-foiled stationery produced in our pressroom. Select any piece to inspect its finish in the 3D studio.</p>
+      </div>
+      <div class="work-filters" role="group" aria-label="Filter client work">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All Work</button>
+        <button class="filter-btn" type="button" data-filter="drinkware" aria-pressed="false">Drinkware</button>
+        <button class="filter-btn" type="button" data-filter="packaging" aria-pressed="false">Packaging</button>
+        <button class="filter-btn" type="button" data-filter="stationery" aria-pressed="false">Foil &amp; Print</button>
+      </div>
+    </div>
+
+    <div class="work-grid" id="work-grid">
+      <article class="work-card reveal" data-cat="drinkware">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="aurelia" width="640" height="480" role="img" aria-label="Aurelia Roasters takeaway coffee cup with corrugated kraft sleeve and black sip lid"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Drinkware</span><span>Run · 10,000</span></div>
+          <h3>Aurelia Specialty Roasters</h3>
+          <p>Uncoated white 12oz cup paired with a deep-fluted corrugated kraft sleeve and matte black travel lid.</p>
+          <div class="work-tags"><span>300gsm Cup Board</span><span>Kraft Flute</span><span>Matte Lid</span></div>
+          <button class="text-link" type="button" data-show="cup" data-design="classic" data-finish="matte">Load in 3D Studio →</button>
+        </div>
+      </article>
+
+      <article class="work-card reveal" data-cat="drinkware">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="solene" width="640" height="480" role="img" aria-label="Maison Solène botanical gold-foil wrapped coffee cup"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Drinkware</span><span>Run · 5,000</span></div>
+          <h3>Maison Solène Café</h3>
+          <p>Full-bleed botanical illustration wrapped cleanly edge-to-edge over matte cup stock with crimson petals.</p>
+          <div class="work-tags"><span>Full-Bleed Wrap</span><span>Crimson Flora</span><span>Matte Stock</span></div>
+          <button class="text-link" type="button" data-show="cup" data-design="garden" data-finish="foil">Load in 3D Studio →</button>
+        </div>
+      </article>
+
+      <article class="work-card reveal" data-cat="packaging">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="vespera" width="640" height="480" role="img" aria-label="Vespera Atelier luxury folding gift box with gold foil stamping"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Packaging</span><span>Run · 2,500</span></div>
+          <h3>Vespera Fragrance Coffret</h3>
+          <p>Precision die-cut mailer carton featuring architectural arches and hot-stamped metallic monogram on the lid.</p>
+          <div class="work-tags"><span>E-Flute White</span><span>Hot Foil Die</span><span>Custom Crease</span></div>
+          <button class="text-link" type="button" data-show="box" data-design="arches" data-finish="foil">Load in 3D Studio →</button>
+        </div>
+      </article>
+
+      <article class="work-card reveal" data-cat="stationery">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="celeste" width="640" height="480" role="img" aria-label="Céleste Joaillerie gold foil stamped business cards on cotton stock"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Foil &amp; Print</span><span>Run · 1,000</span></div>
+          <h3>Céleste Joaillerie Cards</h3>
+          <p>Duplexed 600gsm cotton stationery with signature crimson painted edges and heated-die foil typography.</p>
+          <div class="work-tags"><span>600gsm Cotton</span><span>Crimson Edges</span><span>Metallic Foil</span></div>
+          <button class="text-link" type="button" data-show="cards" data-design="marks" data-finish="foil">Load in 3D Studio →</button>
+        </div>
+      </article>
+
+      <article class="work-card reveal" data-cat="drinkware">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="kanso" width="640" height="480" role="img" aria-label="Kanso Tea House insulated stainless steel tumbler with halftone mark"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Drinkware</span><span>Run · 1,500</span></div>
+          <h3>Kanso Matcha &amp; Tea</h3>
+          <p>Double-wall stainless steel tumblers finished in matte charcoal powder coat with crisp halftone wrap.</p>
+          <div class="work-tags"><span>18/8 Steel</span><span>Powder Coat</span><span>360° Screen Print</span></div>
+          <button class="text-link" type="button" data-show="tumbler" data-design="halftone" data-finish="matte">Load in 3D Studio →</button>
+        </div>
+      </article>
+
+      <article class="work-card reveal" data-cat="packaging">
+        <div class="work-visual"><canvas class="work-canvas" data-plate="saffron" width="640" height="480" role="img" aria-label="Saffron & Cedar editorial press-mark packaging carton with spot UV"></canvas></div>
+        <div class="work-body">
+          <div class="work-meta"><span>Packaging</span><span>Run · 3,000</span></div>
+          <h3>Saffron &amp; Cedar Edition</h3>
+          <p>Architectural press-mark cartons combining deep matte tactile board with raised Spot UV lockups.</p>
+          <div class="work-tags"><span>Spot UV</span><span>Matte Lamination</span><span>Offset 4-Color</span></div>
+          <button class="text-link" type="button" data-show="box" data-design="marks" data-finish="gloss">Load in 3D Studio →</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Product Catalogue ============ -->
+  <section class="section products-section light" id="products">
+    <div class="section-head reveal">
+      <span class="eyebrow">Product Lineup</span>
+      <h2>Signature formats, <em>ready</em> for your mark</h2>
+      <p>Every item in our catalogue is engineered for clean registration, durable finishes, and tactile presence in your customer's hand.</p>
+    </div>
+    <div class="catalogue">
+      <article class="product-card reveal">
+        <span class="product-num">01</span>
+        <h3>Paper Coffee Cups</h3>
+        <p>Food-grade single or double-wall cups with matching fluted kraft sleeves and precision-fit sip lids.</p>
+        <dl class="product-specs">
+          <div><dt>Sizes</dt><dd>8oz · 12oz · 16oz</dd></div>
+          <div><dt>Minimum run</dt><dd>250 units</dd></div>
+          <div><dt>Finishes</dt><dd>Matte · Satin · Metallic Foil</dd></div>
+        </dl>
+        <div class="product-actions">
+          <button class="btn btn-primary" type="button" data-show="cup">Preview 3D</button>
+          <a class="btn btn-ghost" href="#quote" data-quote-product="cup">Quote</a>
+        </div>
+      </article>
+
+      <article class="product-card reveal">
+        <span class="product-num">02</span>
+        <h3>Insulated Tumblers</h3>
+        <p>Vacuum-sealed stainless steel drinkware with matte powder-coat, gloss UV, or metallic rotary marks.</p>
+        <dl class="product-specs">
+          <div><dt>Sizes</dt><dd>12oz · 16oz · 20oz</dd></div>
+          <div><dt>Minimum run</dt><dd>100 units</dd></div>
+          <div><dt>Finishes</dt><dd>Powder Matte · Gloss · Foil</dd></div>
+        </dl>
+        <div class="product-actions">
+          <button class="btn btn-primary" type="button" data-show="tumbler">Preview 3D</button>
+          <a class="btn btn-ghost" href="#quote" data-quote-product="tumbler">Quote</a>
+        </div>
+      </article>
+
+      <article class="product-card reveal">
+        <span class="product-num">03</span>
+        <h3>Bespoke Packaging</h3>
+        <p>Custom dieline folding cartons, rigid mailers, and retail sleeves creased and finished in-house.</p>
+        <dl class="product-specs">
+          <div><dt>Board</dt><dd>350gsm SBS · E-Flute</dd></div>
+          <div><dt>Minimum run</dt><dd>250 units</dd></div>
+          <div><dt>Finishes</dt><dd>Spot UV · Hot Foil · Emboss</dd></div>
+        </dl>
+        <div class="product-actions">
+          <button class="btn btn-primary" type="button" data-show="box">Preview 3D</button>
+          <a class="btn btn-ghost" href="#quote" data-quote-product="box">Quote</a>
+        </div>
+      </article>
+
+      <article class="product-card reveal">
+        <span class="product-num">04</span>
+        <h3>Foil Stationery</h3>
+        <p>Heavyweight cotton and coated business cards, invitations, and gilded-edge brand collateral.</p>
+        <dl class="product-specs">
+          <div><dt>Stocks</dt><dd>350–600gsm Cotton/Art</dd></div>
+          <div><dt>Minimum run</dt><dd>100 units</dd></div>
+          <div><dt>Finishes</dt><dd>Metallic Foil · Deboss · Edge Paint</dd></div>
+        </dl>
+        <div class="product-actions">
+          <button class="btn btn-primary" type="button" data-show="cards">Preview 3D</button>
+          <a class="btn btn-ghost" href="#quote" data-quote-product="cards">Quote</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Services ============ -->
+  <section class="section light" id="services">
+    <div class="section-head reveal">
+      <span class="eyebrow">Pressroom Services</span>
+      <h2>Print capabilities and finishes</h2>
+      <p>Move the loupe across the first print to see the dots that build the colour.</p>
+    </div>
+    <div class="services">
+      <article class="service reveal">
+        <div class="specimen"><canvas id="loupe" width="800" height="600" role="img" aria-label="A printed flower. A loupe shows its cyan, magenta, yellow and black halftone dots."></canvas></div>
+        <h3>Offset and digital printing</h3>
+        <p>Offset for long runs that need steady colour from the first sheet to the last. Digital for short runs and versions.</p>
+        <dl>
+          <div><dt>Stationery</dt><dd>Business cards, letterheads, envelopes</dd></div>
+          <div><dt>Marketing print</dt><dd>Brochures, catalogues, flyers, posters</dd></div>
+          <div><dt>Labels and stickers</dt><dd>Sheets, rolls and custom shapes</dd></div>
+        </dl>
+        <button class="text-link" type="button" data-show="cards">See the foil cards in 3D</button>
+      </article>
+
+      <article class="service reveal">
+        <div class="specimen"><canvas id="wraps" width="800" height="600" role="img" aria-label="Two flat cup wraps with trim marks, ready to print."></canvas></div>
+        <h3>Custom drinkware and merch</h3>
+        <p>Your artwork is laid out flat, checked against the trim, then wrapped edge to edge or kept to a single mark.</p>
+        <dl>
+          <div><dt>Paper coffee cups</dt><dd>White cup wraps, corrugated kraft sleeves and molded sip lids</dd></div>
+          <div><dt>Insulated tumblers</dt><dd>Screen-printed logos on powder-coated steel</dd></div>
+          <div><dt>Promotional merch</dt><dd>Branded pieces for events, teams and gifts</dd></div>
+        </dl>
+        <button class="text-link" type="button" data-show="cup">See the coffee cup in 3D</button>
+      </article>
+
+      <article class="service reveal">
+        <div class="specimen">
+          <svg viewBox="-1 15 360 270" role="img" aria-label="Carton dieline showing cut lines, dashed crease lines and a foil-stamped logo.">
+            <defs>
+              <linearGradient id="foilg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C9296"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#B0B5BA"/><stop offset=".8" stop-color="#F2F4F6"/><stop offset="1" stop-color="#767C80"/></linearGradient>
+              <linearGradient id="carton" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECEDF0"/></linearGradient>
+            </defs>
+            <g fill="url(#carton)" stroke="#373E40" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M58 100 44 108v84l14 8V100M58 100V50c0-10 6-18 14-18h52c8 0 14 8 14 18v50l6-32h38l6 32h80l6-32h38l6 32v100l-6 32h-38l-6-32v50c0 10-6 18-14 18h-52c-8 0-14-8-14-18v-50l-6 32h-38l-6-32H58"/>
+            </g>
+            <g fill="none" stroke="#EC0909" stroke-width="1.2" stroke-dasharray="5 4">
+              <path d="M58 100h260M58 200h260M58 100v100M138 100v100M188 100v100M268 100v100M58 50h80M188 250h80"/>
+            </g>
+            <g transform="translate(208 130)" fill="url(#foilg)"><path d="M0 0h11.7v40H0zM28.3 0H40v40H28.3z"/><path d="M0 0h11.7L40 40H28.3z"/></g>
+            <g transform="translate(83 135)" fill="none" stroke="#373E40" stroke-width="1.2"><circle cx="15" cy="15" r="10"/><path d="M15 0v30M0 15h30"/></g>
+          </svg>
+        </div>
+        <h3>Luxury packaging</h3>
+        <p>Folding cartons and mailers, cut and creased to your product, then finished so the surface does some of the talking.</p>
+        <dl>
+          <div><dt>Spot UV</dt><dd>Clear gloss over chosen areas of a matte sheet</dd></div>
+          <div><dt>Foil stamping</dt><dd>Metallic film pressed on with a heated die</dd></div>
+          <div><dt>Embossing</dt><dd>Raised shapes you can feel under a thumb</dd></div>
+        </dl>
+        <button class="text-link" type="button" data-show="box">See the box in 3D</button>
+      </article>
+    </div>
+
+    <div class="process reveal" aria-label="Production workflow">
+      <div class="process-step"><span>01</span><h4>Prepress &amp; Proofing</h4><p>Dielines, Pantone calibration, and 3D mockups verified before plates are etched.</p></div>
+      <div class="process-step"><span>02</span><h4>Offset &amp; Digital Press</h4><p>Consistent density across 100-piece boutique editions and 50,000-unit runs.</p></div>
+      <div class="process-step"><span>03</span><h4>Foil, UV &amp; Die-Cut</h4><p>Heated brass dies, Spot UV coats, and fluted sleeve lamination under one roof.</p></div>
+      <div class="process-step"><span>04</span><h4>Inspect &amp; Dispatch</h4><p>Hand-checked registration, sleeved, boxed, and delivered on schedule.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ Materials ============ -->
+  <section class="section materials" id="materials">
+    <div class="section-head reveal">
+      <h2>Pick the surface first</h2>
+      <p>The same artwork reads differently on cotton paper, corrugated kraft and steel. Open a swatch, then try it on the model.</p>
+    </div>
+    <div class="swatches reveal" id="swatches">
+      <article class="swatch sw-cotton">
+        <h3 class="sr-only">Uncoated cotton</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="false">Uncoated cotton</button>
+        <div class="swatch-body"><p>Soft, with a visible tooth. It takes foil and embossing deeply, so it suits cards and invitations.</p><button class="btn" type="button" data-show="cards" data-finish="matte">Try on the cards</button></div>
+      </article>
+      <article class="swatch sw-art">
+        <h3 class="sr-only">Coated art paper</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="false">Coated art paper</button>
+        <div class="swatch-body"><p>Smooth and bright. Ink sits on the surface, which keeps photographs sharp and solid colours full.</p><button class="btn" type="button" data-show="cards" data-finish="gloss">Try on the cards</button></div>
+      </article>
+      <article class="swatch sw-board">
+        <h3 class="sr-only">Carton board</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="false">Carton board</button>
+        <div class="swatch-body"><p>Folds cleanly and holds a crisp edge. Spot UV shows up best against its matte face.</p><button class="btn" type="button" data-show="box" data-finish="gloss">Try on the box</button></div>
+      </article>
+      <article class="swatch sw-kraft is-open">
+        <h3 class="sr-only">Corrugated kraft sleeve</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="true">Corrugated kraft sleeve</button>
+        <div class="swatch-body"><p>Fluted kraft cardboard wrapped over smooth cup stock. Cushions heat in the hand and takes crisp ink or foil marks.</p><button class="btn" type="button" data-show="cup" data-finish="matte">Try on the cup</button></div>
+      </article>
+      <article class="swatch sw-steel">
+        <h3 class="sr-only">Powder-coated slate steel</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="false">Powder-coated slate steel</button>
+        <div class="swatch-body"><p>A fine, even matte charcoal texture. It gives confident grip, and crisp white or crimson marks stand out cleanly on it.</p><button class="btn" type="button" data-show="tumbler" data-finish="matte">Try on the tumbler</button></div>
+      </article>
+      <article class="swatch sw-foil">
+        <h3 class="sr-only">Metallic foil</h3>
+        <button class="swatch-toggle" type="button" aria-expanded="false">Metallic foil</button>
+        <div class="swatch-body"><p>Real metallic shine that ink can't match. Keep it to logos, borders and short lines of type.</p><button class="btn" type="button" data-show="cards" data-finish="foil">Try on the cards</button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Quote ============ -->
+  <section class="section quote light" id="quote">
+    <div class="section-head reveal">
+      <h2>Request a quote</h2>
+      <p>Tell us what you need printed. The job ticket fills in as you go.</p>
+    </div>
+    <div class="quote-grid">
+      <div>
+        <form class="form" id="quote-form" novalidate>
+          <fieldset>
+            <legend>What are we printing?</legend>
+            <div class="choices" id="types">
+              <label class="choice"><input type="radio" name="type" value="Coffee cups & drinkware" checked><span>Coffee cups &amp; drinkware</span></label>
+              <label class="choice"><input type="radio" name="type" value="Packaging"><span>Packaging</span></label>
+              <label class="choice"><input type="radio" name="type" value="Stationery"><span>Stationery</span></label>
+            </div>
+          </fieldset>
+          <div>
+            <label class="field-label" for="qty">Quantity</label>
+            <div class="quantity">
+              <input class="input" id="qty" name="quantity" type="number" inputmode="numeric" min="1" step="1" value="250" aria-describedby="qty-error">
+              <button class="quick" type="button" data-qty="100">100</button>
+              <button class="quick" type="button" data-qty="500">500</button>
+              <button class="quick" type="button" data-qty="1000">1,000</button>
+              <button class="quick" type="button" data-qty="5000">5,000</button>
+            </div>
+            <p class="error" id="qty-error" hidden>Enter a whole number of 1 or more.</p>
+          </div>
+          <fieldset>
+            <legend>Finish</legend>
+            <div class="choices" id="finish-choices"></div>
+          </fieldset>
+          <div class="two">
+            <div>
+              <label class="field-label" for="name">Name</label>
+              <input class="input" id="name" name="name" type="text" autocomplete="name" aria-describedby="name-error">
+              <p class="error" id="name-error" hidden>Enter your name so we know who to reply to.</p>
+            </div>
+            <div>
+              <label class="field-label" for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+              <p class="error" id="email-error" hidden>Enter an email address, like name@company.com.</p>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="notes">Anything else? (optional)</label>
+            <textarea class="input" id="notes" name="notes" placeholder="Sizes, deadline, delivery city, artwork status"></textarea>
+          </div>
+          <p class="error" id="form-error" role="alert" hidden>That didn't send. Check your connection and try again.</p>
+          <button class="btn btn-ink" type="submit" id="submit">Request my quote</button>
+        </form>
+
+        <div class="confirm" id="confirm" tabindex="-1" hidden>
+          <div class="confirm-tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3 id="confirm-title"></h3>
+          <p id="confirm-text"></p>
+          <pre id="confirm-brief"></pre>
+          <div class="row">
+            <button class="btn btn-ink" type="button" id="copy-brief">Copy the brief</button>
+            <button class="btn btn-line" type="button" id="new-quote">Start another</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ticket" aria-label="Job ticket">
+        <div class="ticket-in">
+          <h3>Job ticket</h3>
+          <p class="ticket-main" id="t-qty">250</p>
+          <dl>
+            <div><dt>Product</dt><dd id="t-type">Coffee cups &amp; drinkware</dd></div>
+            <div><dt>Finish</dt><dd id="t-finish">Matte</dd></div>
+            <div><dt>For</dt><dd id="t-name">Your name</dd></div>
+          </dl>
+        </div>
+        <div class="colour-bar" aria-hidden="true">
+          <i style="background:#FFFFFF"></i><i style="background:#F1F3F5"></i><i style="background:#C2C6CA"></i><i style="background:#929699"></i>
+          <i style="background:#373E40"></i><i style="background:#23282A"></i><i style="background:#EC0909"></i><i style="background:#B80606"></i>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="brand" href="#showcase" aria-label="NAIF Printing Press, back to top">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#929699" stroke-width="2.2"/><path d="M20 5.5A14.5 14.5 0 0 0 20 34.5" fill="none" stroke="#373E40" stroke-width="1.6"/><path d="M20 5.5A14.5 14.5 0 0 1 20 34.5" fill="none" stroke="#EC0909" stroke-width="1.6"/><path d="M11 25V15.5l7.2 9.5V15.5" fill="none" stroke="#EC0909" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 14.2h7.6a3.4 3.4 0 0 1 0 6.8h-5.6v4" fill="none" stroke="#373E40" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand-name">NAIF Printing Press</span>
+  </a>
+  <nav aria-label="Footer">
+    <a href="#showcase">3D Studio</a>
+    <a href="#work">Selected Work</a>
+    <a href="#products">Products</a>
+    <a href="#services">Services</a>
+    <a href="#materials">Materials</a>
+    <a href="#quote">Request a Quote</a>
+  </nav>
+  <small>© <span id="year">2026</span> NAIF Printing Press</small>
+</footer>
+
+<!-- ==================================================================
+     textures.js
+     2D canvas artwork. Every design is drawn twice with the same code:
+     once in ink colours, once as surface data
+     (R = clearcoat, G = roughness, B = metalness).
+=================================================================== -->
+<script type="module">
+const NAIF = (window.NAIF = window.NAIF || {});
+const TAU = Math.PI * 2;
+const INK = { green: '#373E40', leaf: '#6E7579', pink: '#EC0909', yellow: '#C8CDD0', paper: '#FFFFFF', sky: '#F1F3F5' };
+
+const DESIGNS = {
+  classic:  { label: 'Classic Kraft',  bg: '#F8F8F9', side: '#B68656', a: '#B68656', b: '#2B3134', c: '#8F643A', d: '#FFFFFF', key: '#2B3134', foil: '#D8DCE0', trim: '#F8F8F9', inner: '#F8F8F9', edge: '#B68656', draw: classic },
+  garden:   { label: 'Crimson Flora',  bg: '#FFFFFF', side: '#EC0909', a: '#EC0909', b: '#D5D9DC', c: '#373E40', d: '#FFFFFF', key: '#2B3134', foil: '#E2E6E9', trim: '#FFFFFF', inner: '#F1F3F5', edge: '#EC0909', draw: garden },
+  marks:    { label: 'Press Marks',    bg: '#2B3134', side: '#2B3134', a: '#EC0909', b: '#FFFFFF', c: '#929699', d: '#F1F3F5', key: '#FFFFFF', foil: '#E6EAED', trim: '#2B3134', inner: '#EC0909', edge: '#EC0909', draw: marks },
+  halftone: { label: 'Halftone Dots',  bg: '#F1F3F5', side: '#373E40', a: '#373E40', b: '#EC0909', c: '#929699', d: '#FFFFFF', key: '#2B3134', foil: '#EC0909', trim: '#F1F3F5', inner: '#FFFFFF', edge: '#373E40', draw: halftone },
+  arches:   { label: 'Studio Arches',  bg: '#FFFFFF', side: '#373E40', a: '#EC0909', b: '#F1F3F5', c: '#373E40', d: '#FFFFFF', key: '#2B3134', foil: '#D8DCE0', trim: '#F6F7F8', inner: '#EC0909', edge: '#EC0909', draw: arches },
+  custom:   { label: 'Your logo',      bg: '#F8F8F9', side: '#B68656', a: '#EC0909', b: '#373E40', c: '#929699', d: '#FFFFFF', key: '#2B3134', foil: '#D8DCE0', trim: '#F8F8F9', inner: '#F8F8F9', edge: '#EC0909', draw: custom }
+};
+
+let customImage = null;
+
+/* ---- helpers ---- */
+function disc(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
+function setFont(ctx, px, weight = 800) { ctx.font = `${weight} ${px}px "DM Sans", Inter, sans-serif`; }
+
+function lockup(ctx, x, y, h, fill) {
+  ctx.save();
+  ctx.fillStyle = fill; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  setFont(ctx, h);
+  const w = ctx.measureText('NAIF').width;
+  ctx.fillText('NAIF', x, y + h * 0.21);
+  setFont(ctx, 100, 700);
+  const px = (100 * w) / ctx.measureText('PRINTING PRESS').width;
+  setFont(ctx, px, 700);
+  ctx.fillText('PRINTING PRESS', x, y + h * 0.33 + px * 0.72);
+  ctx.restore();
+}
+
+function monogram(ctx, x, y, s, fill) {
+  ctx.fillStyle = fill;
+  const bar = s * 0.29;
+  ctx.fillRect(x - s / 2, y - s / 2, bar, s);
+  ctx.fillRect(x + s / 2 - bar, y - s / 2, bar, s);
+  ctx.beginPath();
+  ctx.moveTo(x - s / 2, y - s / 2); ctx.lineTo(x - s / 2 + bar, y - s / 2);
+  ctx.lineTo(x + s / 2, y + s / 2); ctx.lineTo(x + s / 2 - bar, y + s / 2);
+  ctx.closePath(); ctx.fill();
+}
+
+function flower(ctx, x, y, r, petals, fill, turn = 0) {
+  ctx.fillStyle = fill;
+  for (let i = 0; i < petals; i++) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(turn + (i / petals) * TAU);
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.62, r * 0.17, r * 0.38, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function target(ctx, x, y, r, lw, stroke) {
+  ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, TAU);
+  ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+  ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+  ctx.stroke();
+}
+
+/* ---- designs: all tile across the left/right seam of a wrap ---- */
+function classic(ctx, W, H, P, L) {
+  if (L.isWrap) return;
+  ctx.fillStyle = P.b;
+  ctx.fillRect(0, 0, W, H * 0.22);
+  const sy = H * 0.36, sh = H * 0.38;
+  ctx.fillStyle = P.a;
+  ctx.fillRect(0, sy, W, sh);
+  ctx.fillStyle = P.c;
+  for (let x = 0; x < W; x += Math.max(4, W / 26)) ctx.fillRect(x, sy, Math.max(1.5, W / 80), sh);
+}
+
+function garden(ctx, W, H, P, L) {
+  const n = L.centres.length, S = L.S, cy = H / 2;
+  const leaf = Math.min(H * 0.2, ((W / n - S) / 2) * 0.95);
+  const stems = Array.from({ length: n + 1 }, (_, i) => (i * W) / n);
+  for (const x of stems) {
+    ctx.fillStyle = P.c;
+    ctx.fillRect(x - H * 0.007, 0, H * 0.014, H);
+    for (let i = 0; i < 6; i++) {
+      const y = ((i + 0.6) * H) / 6;
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(dir * -0.55);
+        ctx.beginPath(); ctx.ellipse(dir * leaf * 0.52, 0, leaf * 0.5, leaf * 0.19, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  for (const x of L.centres) {
+    ctx.globalCompositeOperation = P.blend;
+    flower(ctx, x, cy, S * 0.49, 12, P.a);
+    flower(ctx, x, cy, S * 0.42, 12, P.b, TAU / 24);
+    ctx.globalCompositeOperation = 'source-over';
+    disc(ctx, x, cy, S * 0.25, P.d);
+    lockup(ctx, x, cy, S * 0.165, P.key);
+    if (H > S * 1.3) {
+      const off = H / 2 - (H - S) / 4, r = (H - S) * 0.17;
+      for (const dir of [-1, 1]) {
+        flower(ctx, x, cy + dir * off, r, 8, dir < 0 ? P.b : P.a);
+        disc(ctx, x, cy + dir * off, r * 0.28, P.c);
+      }
+    }
+  }
+}
+
+function marks(ctx, W, H, P, L) {
+  const S = L.S, cy = H / 2, cols = Math.max(2, Math.round(W / (H / 4))), cw = W / cols, ch = H / 4;
+  ctx.globalAlpha = 0.4; ctx.strokeStyle = P.a; ctx.lineWidth = H * 0.003;
+  ctx.beginPath();
+  for (let i = 0; i <= cols; i++) { ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, H); }
+  for (let j = 1; j < 4; j++) { ctx.moveTo(0, j * ch); ctx.lineTo(W, j * ch); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  for (let i = 0; i <= cols; i++) for (let j = 1; j < 4; j++) target(ctx, i * cw, j * ch, H * 0.045, H * 0.007, P.a);
+  for (const x of L.centres) {
+    disc(ctx, x, cy, S * 0.43, P.bg);
+    ctx.strokeStyle = P.key; ctx.lineWidth = S * 0.014;
+    ctx.beginPath(); ctx.arc(x, cy, S * 0.38, 0, TAU); ctx.stroke();
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const c = Math.cos((k * TAU) / 4), s = Math.sin((k * TAU) / 4);
+      ctx.moveTo(x + c * S * 0.32, cy + s * S * 0.32); ctx.lineTo(x + c * S * 0.44, cy + s * S * 0.44);
+    }
+    ctx.stroke();
+    lockup(ctx, x, cy, S * 0.22, P.key);
+  }
+  const blocks = cols * 4, bw = W / blocks, inks = [P.a, P.b, P.c, P.d];
+  for (let i = 0; i < blocks; i++) { ctx.fillStyle = inks[i % 4]; ctx.fillRect(i * bw, H * 0.945, bw + 1, H * 0.055); }
+}
+
+function halftone(ctx, W, H, P, L) {
+  const n = L.centres.length, cols = Math.round(W / (H / 24)), cell = W / cols;
+  ctx.fillStyle = P.a;
+  for (let j = 0, y = 0; y < H + cell; j++, y = (j * cell) / 2) {
+    for (let i = 0; i <= cols; i++) {
+      const x = (i + (j % 2 ? 0.5 : 0)) * cell;
+      const t = (y / H - 0.52 + 0.08 * Math.cos((TAU * x * n) / W)) / 0.48;
+      if (t <= 0) continue;
+      ctx.beginPath(); ctx.arc(x, y, cell * 0.54 * Math.pow(Math.min(1, t), 0.6), 0, TAU); ctx.fill();
+    }
+  }
+  for (const x of L.centres) lockup(ctx, x, H * 0.35, L.S * 0.36, P.key);
+}
+
+function arches(ctx, W, H, P, L) {
+  const rows = 3, cols = Math.max(2, Math.round(W / (H / rows) / 2) * 2), tw = W / cols, th = H / rows;
+  const rings = [[1, P.c], [0.76, P.b], [0.52, P.a], [0.28, P.d]];
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    ctx.save();
+    ctx.translate(i * tw, j * th); ctx.scale(tw, th);
+    ctx.beginPath(); ctx.rect(0, 0, 1.004, 1.004); ctx.clip();
+    const corner = (i + j) % 2 ? 0 : 1;
+    for (const [r, fill] of rings) disc(ctx, corner, corner, r, fill);
+    ctx.restore();
+  }
+  for (const x of L.centres) {
+    disc(ctx, x, H / 2, L.S * 0.38, P.b);
+    disc(ctx, x, H / 2, L.S * 0.35, P.c);
+    lockup(ctx, x, H / 2, L.S * 0.2, P.key);
+  }
+}
+
+function placeImage(ctx, x, y, maxW, maxH, P) {
+  if (!customImage) return;
+  const k = Math.min(maxW / customImage.width, maxH / customImage.height);
+  const w = customImage.width * k, h = customImage.height * k;
+  let source = customImage;
+  if (P.data) {
+    source = document.createElement('canvas');
+    source.width = customImage.width; source.height = customImage.height;
+    const c = source.getContext('2d');
+    c.drawImage(customImage, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = P.key; c.fillRect(0, 0, source.width, source.height);
+  }
+  ctx.drawImage(source, x - w / 2, y - h / 2, w, h);
+}
+function custom(ctx, W, H, P, L) {
+  for (const x of L.centres) placeImage(ctx, x, H / 2, Math.min((W / L.centres.length) * 0.62, L.S * 1.1), H * 0.66, P);
+}
+
+/* Box flap and card reverse */
+function sidePanel(ctx, W, H, P, design) {
+  ctx.fillStyle = P.side; ctx.fillRect(0, 0, W, H);
+  if (design === 'custom') return placeImage(ctx, W / 2, H / 2, W * 0.6, H * 0.6, P);
+  if (W / H > 2.5) {
+    const s = H * 0.3, px = H * 0.19, gap = H * 0.14;
+    setFont(ctx, px);
+    const tw = ctx.measureText('NAIF PRINTING PRESS').width, x0 = (W - tw - s - gap) / 2;
+    monogram(ctx, x0 + s / 2, H * 0.47, s, P.key);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('NAIF PRINTING PRESS', x0 + s + gap, H * 0.47 + px * 0.355);
+  } else {
+    ctx.strokeStyle = P.key; ctx.lineWidth = H * 0.014;
+    ctx.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84);
+    monogram(ctx, W * 0.27, H / 2, H * 0.34, P.key);
+    lockup(ctx, W * 0.64, H / 2, H * 0.3, P.key);
+  }
+}
+
+const dataColour = ([coat, rough, metal]) => `rgb(${Math.round(coat * 255)},${Math.round(rough * 255)},${Math.round(metal * 255)})`;
+
+/* layout: 'wrap' (cups), 'panel' (box lid, card face) or 'side' */
+function paint(ctx, W, H, { design, layout = 'panel', foil = false, data = null }) {
+  const D = DESIGNS[design];
+  let P;
+  if (data) {
+    const base = dataColour(data.base), ink = dataColour(data.ink);
+    P = { bg: base, side: base, a: ink, b: ink, c: ink, d: ink, key: dataColour(data.key), blend: 'source-over', data: true };
+  } else {
+    P = { bg: D.bg, side: D.side, a: D.a, b: D.b, c: D.c, d: D.d, key: foil ? D.foil : D.key, blend: 'multiply' };
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  if (layout === 'side') sidePanel(ctx, W, H, P, design);
+  else {
+    const centres = layout === 'wrap' ? [W * 0.25, W * 0.75] : [W / 2];
+    ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+    D.draw(ctx, W, H, P, { centres, S: Math.min(H, (W / centres.length) * 0.7), isWrap: layout === 'wrap' });
+  }
+  ctx.restore();
+}
+
+function setCustomImage(img) {
+  const iw = img.naturalWidth || 800, ih = img.naturalHeight || 800, k = Math.min(1, 1400 / Math.max(iw, ih));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  customImage = c;
+}
+
+NAIF.artwork = { DESIGNS, INK, paint, flower, setCustomImage, placeImage, lockup };
+NAIF.fontsReady = Promise.race([
+  Promise.all([700, 800].map((w) => document.fonts.load(`${w} 64px "DM Sans"`, 'NAIF PRESS'))),
+  new Promise((r) => setTimeout(r, 2500))
+]).catch(() => {});
+</script>
+
+<!-- ==================================================================
+     ui.js
+     Navigation, product and artwork controls, swatches, quote form.
+     Runs without Three.js, so the page still works if 3D can't load.
+=================================================================== -->
+<script type="module">
+const NAIF = window.NAIF;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+/* Set this to a form endpoint that accepts JSON to receive inquiries. */
+const QUOTE_ENDPOINT = '';
+
+/* ---- shared state ---- */
+const store = NAIF.store = {
+  active: 'cup',
+  version: 0,
+  looks: {
+    cup:     { design: 'classic',  finish: 'matte' },
+    tumbler: { design: 'halftone', finish: 'matte' },
+    box:     { design: 'arches',   finish: 'gloss' },
+    cards:   { design: 'marks',    finish: 'foil' }
+  },
+  listeners: [],
+  onChange(fn) { this.listeners.push(fn); },
+  emit() { this.listeners.forEach((fn) => fn(this)); },
+  setProduct(id) { if (this.looks[id]) { this.active = id; this.emit(); } },
+  setLook(patch, id = this.active) { Object.assign(this.looks[id], patch); this.version++; this.emit(); }
+};
+
+NAIF.showFallback = () => {
+  document.body.classList.remove('is-loading');
+  $('#stage-message').hidden = false;
+  $('#stage-message').textContent = "The 3D preview couldn't start in this browser. Everything else on the page still works.";
+};
+NAIF.fallbackTimer = setTimeout(() => { if (!NAIF.ready) NAIF.showFallback(); }, 12000);
+
+/* ---- theme (light / dark) ---- */
+const themeBtn = $('#theme-toggle');
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeBtn.setAttribute('aria-pressed', String(dark));
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#0F1114' : '#FFFFFF';
+  try { localStorage.setItem('naif-theme', dark ? 'dark' : 'light'); } catch {}
+  window.dispatchEvent(new CustomEvent('naif:theme', { detail: { dark } }));
+}
+(() => {
+  let saved = '';
+  try { saved = localStorage.getItem('naif-theme') || ''; } catch {}
+  const startDark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(startDark);
+})();
+themeBtn.addEventListener('click', () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+});
+
+/* ---- drawer ---- */
+const drawer = $('#drawer'), burger = $('#burger'), scrim = $('#scrim');
+function toggleDrawer(open) {
+  drawer.classList.toggle('is-open', open);
+  scrim.classList.toggle('is-open', open);
+  drawer.inert = !open;
+  burger.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('is-locked', open);
+  if (open) $('#drawer-close').focus();
+}
+burger.addEventListener('click', () => toggleDrawer(true));
+$('#drawer-close').addEventListener('click', () => { toggleDrawer(false); burger.focus(); });
+scrim.addEventListener('click', () => toggleDrawer(false));
+$$('a', drawer).forEach((a) => a.addEventListener('click', () => toggleDrawer(false)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && drawer.classList.contains('is-open')) { toggleDrawer(false); burger.focus(); }
+});
+matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) toggleDrawer(false); });
+
+/* ---- product switcher and artwork panel ---- */
+const NOTES = {
+  cup:     { matte: 'Classic kraft sleeve on Classic preset, or full-bleed matte wrap on all prints.', gloss: 'Smooth gloss coat across the full cup wrap.', foil: 'Metallic foil-stamped logo mark on matte cup stock.' },
+  tumbler: { matte: 'Powder coat with a low metallic sheen.', gloss: 'Clear gloss coat over the colour.', foil: 'Bright metallic mark on powder coat.' },
+  box:     { matte: 'Plain matte board, no coating.', gloss: 'Spot UV: gloss on the lettering, matte board around it.', foil: 'Foil-stamped lettering on matte board.' },
+  cards:   { matte: 'Uncoated stock with a paper grain.', gloss: 'Gloss lamination across the card.', foil: 'Foil-stamped lettering on matte stock.' }
+};
+const designButtons = {};
+for (const id of ['classic', 'garden', 'marks', 'halftone', 'arches']) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = id === 'classic' ? 'design design-wide' : 'design';
+  const c = document.createElement('canvas'); c.width = 240; c.height = 160;
+  const label = document.createElement('span'); label.textContent = NAIF.artwork.DESIGNS[id].label;
+  b.append(c, label);
+  b.addEventListener('click', () => store.setLook({ design: id }));
+  designButtons[id] = b;
+  $('#designs').append(b);
+}
+$$('[data-product]').forEach((b) => b.addEventListener('click', () => store.setProduct(b.dataset.product)));
+$$('#finishes button').forEach((b) => b.addEventListener('click', () => store.setLook({ finish: b.dataset.finish })));
+
+const panelEl = $('#panel'), panelMinBtn = $('#panel-min');
+panelMinBtn.addEventListener('click', () => {
+  const min = panelEl.classList.toggle('is-minimized');
+  panelMinBtn.setAttribute('aria-expanded', String(!min));
+  panelMinBtn.setAttribute('aria-label', min ? 'Show design controls' : 'Minimize design controls');
+  window.dispatchEvent(new Event('resize'));
+});
+
+$('#upload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    NAIF.artwork.setCustomImage(img);
+    URL.revokeObjectURL(url);
+    $('#upload-text').textContent = 'Change your logo';
+    store.setLook({ design: 'custom' });
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('#upload-text').textContent = 'Use a PNG, JPG or SVG'; };
+  img.src = url;
+});
+
+store.onChange((s) => {
+  const look = s.looks[s.active];
+  $$('[data-product]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.product === s.active)));
+  $$('#finishes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finish === look.finish)));
+  Object.entries(designButtons).forEach(([id, b]) => {
+    if (id === 'classic') b.hidden = s.active !== 'cup';
+    b.setAttribute('aria-pressed', String(id === look.design));
+  });
+  $('#upload-label').classList.toggle('is-active', look.design === 'custom');
+  $('#finish-note').textContent = NOTES[s.active][look.finish];
+});
+store.emit();
+
+/* "See it in 3D" buttons further down the page */
+$$('[data-show]').forEach((b) => b.addEventListener('click', () => {
+  const id = b.dataset.show;
+  const patch = {};
+  if (b.dataset.design) patch.design = b.dataset.design;
+  if (b.dataset.finish) patch.finish = b.dataset.finish;
+  if (Object.keys(patch).length) store.setLook(patch, id);
+  store.setProduct(id);
+  $('#showcase').scrollIntoView();
+}));
+
+/* Selected Work category filters */
+const workCards = $$('.work-card');
+$$('[data-filter]').forEach((btn) => btn.addEventListener('click', () => {
+  const cat = btn.dataset.filter;
+  $$('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  workCards.forEach((card) => { card.hidden = cat !== 'all' && card.dataset.cat !== cat; });
+}));
+
+/* ---- swatch book ---- */
+const swatches = $$('.swatch');
+swatches.forEach((sw) => {
+  const toggle = $('.swatch-toggle', sw);
+  toggle.addEventListener('click', () => {
+    swatches.forEach((o) => {
+      o.classList.toggle('is-open', o === sw);
+      $('.swatch-toggle', o).setAttribute('aria-expanded', String(o === sw));
+    });
+  });
+  sw.addEventListener('pointermove', (e) => {
+    const r = sw.getBoundingClientRect();
+    sw.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+    sw.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+  });
+});
+
+/* ---- print specimens & work showcase plates ---- */
+function drawWorkPlates() {
+  $$('.work-canvas').forEach((c) => {
+    const ctx = c.getContext('2d'), W = c.width, H = c.height, id = c.dataset.plate;
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, W * 0.7);
+    bgGrad.addColorStop(0, '#FFFFFF');
+    bgGrad.addColorStop(1, '#ECEEF1');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+    const silverGrad = ctx.createLinearGradient(0, 0, W, H);
+    silverGrad.addColorStop(0, '#8C9296'); silverGrad.addColorStop(0.35, '#FFFFFF');
+    silverGrad.addColorStop(0.65, '#B2B7BC'); silverGrad.addColorStop(1, '#ECEFF2');
+
+    if (id === 'aurelia' || id === 'solene') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(35,40,42,.12)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 18;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.37, H * 0.25); ctx.lineTo(W * 0.63, H * 0.25);
+      ctx.lineTo(W * 0.57, H * 0.85); ctx.lineTo(W * 0.43, H * 0.85); ctx.closePath();
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.restore();
+      if (id === 'solene') {
+        NAIF.artwork.flower(ctx, W * 0.5, H * 0.52, 74, 12, '#EC0909');
+        NAIF.artwork.flower(ctx, W * 0.5, H * 0.52, 54, 12, '#D5D9DC', Math.PI / 12);
+        NAIF.artwork.disc ? NAIF.artwork.disc(ctx, W * 0.5, H * 0.52, 34, '#FFFFFF') : null;
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.52, 34, 0, Math.PI * 2); ctx.fill();
+        NAIF.artwork.lockup(ctx, W * 0.5, H * 0.52, 20, '#2B3134');
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(W * 0.388, H * 0.42); ctx.lineTo(W * 0.612, H * 0.42);
+        ctx.lineTo(W * 0.59, H * 0.69); ctx.lineTo(W * 0.41, H * 0.69); ctx.closePath();
+        ctx.fillStyle = '#B68656'; ctx.fill(); ctx.clip();
+        for (let x = W * 0.38; x < W * 0.62; x += 6) {
+          ctx.fillStyle = 'rgba(60,34,14,.14)'; ctx.fillRect(x, H * 0.41, 2.5, H * 0.3);
+        }
+        ctx.restore();
+      }
+      ctx.fillStyle = '#1E2022';
+      ctx.beginPath(); ctx.roundRect(W * 0.345, H * 0.19, W * 0.31, H * 0.065, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(W * 0.372, H * 0.145, W * 0.256, H * 0.055, 8); ctx.fill();
+    } else if (id === 'vespera' || id === 'saffron') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(35,40,42,.13)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
+      ctx.fillStyle = id === 'vespera' ? '#FFFFFF' : '#2B3134';
+      ctx.beginPath(); ctx.roundRect(W * 0.2, H * 0.24, W * 0.6, H * 0.52, 12); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(W * 0.2, H * 0.24, W * 0.6, H * 0.52, 12); ctx.clip();
+      NAIF.artwork.paint(ctx, W, H, { design: id === 'vespera' ? 'arches' : 'marks', foil: true });
+      ctx.restore();
+      ctx.strokeStyle = id === 'vespera' ? '#EC0909' : silverGrad; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(W * 0.2, H * 0.24, W * 0.6, H * 0.52, 12); ctx.stroke();
+    } else if (id === 'celeste') {
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.52); ctx.rotate(-0.14);
+      ctx.shadowColor = 'rgba(35,40,42,.14)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 16;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(-165, -96, 330, 192, 10); ctx.fill();
+      ctx.strokeStyle = '#EC0909'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-165, -96, 330, 192, 10); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.48); ctx.rotate(0.05);
+      ctx.shadowColor = 'rgba(35,40,42,.18)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 18;
+      ctx.fillStyle = '#2B3134';
+      ctx.beginPath(); ctx.roundRect(-165, -96, 330, 192, 10); ctx.fill();
+      ctx.strokeStyle = silverGrad; ctx.lineWidth = 3;
+      ctx.strokeRect(-145, -76, 290, 152);
+      NAIF.artwork.lockup(ctx, 0, 0, 38, '#FFFFFF');
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(35,40,42,.14)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 18;
+      const tGrad = ctx.createLinearGradient(W * 0.39, 0, W * 0.61, 0);
+      tGrad.addColorStop(0, '#464E51'); tGrad.addColorStop(0.35, '#5D6569'); tGrad.addColorStop(0.7, '#373E40'); tGrad.addColorStop(1, '#23282A');
+      ctx.fillStyle = tGrad;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.39, H * 0.22); ctx.lineTo(W * 0.61, H * 0.22);
+      ctx.lineTo(W * 0.57, H * 0.85); ctx.lineTo(W * 0.43, H * 0.85); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#191C1E';
+      ctx.beginPath(); ctx.roundRect(W * 0.382, H * 0.16, W * 0.236, H * 0.065, 8); ctx.fill();
+      NAIF.artwork.lockup(ctx, W * 0.5, H * 0.46, 28, '#FFFFFF');
+      ctx.fillStyle = '#EC0909';
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath(); ctx.arc(W * (0.435 + i * 0.026), H * 0.67, 4 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  });
+}
+
+function drawWraps() {
+  const c = $('#wraps'), ctx = c.getContext('2d'), w = 640, h = Math.round(w / 3.25);
+  ctx.fillStyle = '#F1F3F5'; ctx.fillRect(0, 0, 800, 600);
+  [['garden', 78], ['arches', 600 - 78 - h]].forEach(([design, y]) => {
+    const x = 80;
+    ctx.save();
+    ctx.shadowColor = 'rgba(35,40,42,.14)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.save(); ctx.translate(x, y);
+    NAIF.artwork.paint(ctx, w, h, { design, layout: 'wrap' });
+    ctx.restore();
+    ctx.strokeStyle = '#EC0909'; ctx.lineWidth = 2; ctx.beginPath();
+    for (const px of [x, x + w]) for (const [a, b] of [[y - 32, y - 10], [y + h + 10, y + h + 32]]) { ctx.moveTo(px, a); ctx.lineTo(px, b); }
+    for (const py of [y, y + h]) for (const [a, b] of [[x - 32, x - 10], [x + w + 10, x + w + 32]]) { ctx.moveTo(a, py); ctx.lineTo(b, py); }
+    ctx.stroke();
+  });
+}
+
+function setupLoupe() {
+  const view = $('#loupe'), ctx = view.getContext('2d'), W = 800, H = 600, ZOOM = 3, R = 128;
+  const flat = document.createElement('canvas'); flat.width = W; flat.height = H;
+  const f = flat.getContext('2d', { willReadFrequently: true });
+  let g = f.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, '#F3F5F7'); g.addColorStop(1, '#E2E6EA');
+  f.fillStyle = g; f.fillRect(0, 0, W, H);
+  /* Petals are drawn around a translated origin, so their gradients centre on 0,0 */
+  g = f.createRadialGradient(0, 0, 40, 0, 0, 300);
+  g.addColorStop(0, '#B80606'); g.addColorStop(0.55, '#EC0909'); g.addColorStop(1, '#FFD4D4');
+  NAIF.artwork.flower(f, 400, 300, 290, 14, g);
+  g = f.createRadialGradient(0, 0, 20, 0, 0, 200);
+  g.addColorStop(0, '#2B3134'); g.addColorStop(1, '#8C9296');
+  NAIF.artwork.flower(f, 400, 300, 190, 14, g, Math.PI / 14);
+  g = f.createRadialGradient(385, 282, 4, 400, 300, 74);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#929699');
+  f.fillStyle = g; f.beginPath(); f.arc(400, 300, 72, 0, 7); f.fill();
+
+  /* Separate into four rotated halftone screens */
+  const px = f.getImageData(0, 0, W, H).data, MW = 1600, MH = 1200, pitch = 12;
+  const dots = document.createElement('canvas'); dots.width = MW; dots.height = MH;
+  const d = dots.getContext('2d');
+  d.fillStyle = '#fff'; d.fillRect(0, 0, MW, MH);
+  d.globalCompositeOperation = 'multiply';
+  const screens = [['#FFF200', 0, 2], ['#00AEEF', 15, 0], ['#EC008C', 75, 1], ['#231F20', 45, 3]];
+  const reach = Math.ceil(Math.hypot(MW, MH) / 2 / pitch);
+  for (const [ink, deg, channel] of screens) {
+    const cos = Math.cos((deg * Math.PI) / 180), sin = Math.sin((deg * Math.PI) / 180);
+    d.fillStyle = ink;
+    for (let i = -reach; i <= reach; i++) {
+      d.beginPath();
+      for (let j = -reach; j <= reach; j++) {
+        const x = MW / 2 + (i * cos - j * sin) * pitch, y = MH / 2 + (i * sin + j * cos) * pitch;
+        if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
+        const k4 = (((y / MH) * H) | 0) * W * 4 + (((x / MW) * W) | 0) * 4;
+        const rgb = [1 - px[k4] / 255, 1 - px[k4 + 1] / 255, 1 - px[k4 + 2] / 255];
+        const k = Math.min(...rgb) * 0.7;
+        const cover = channel === 3 ? k : (rgb[channel] - k) / (1 - k);
+        const r = Math.min(0.74, Math.sqrt(Math.max(0, cover) / Math.PI)) * pitch;
+        if (r > 0.5) { d.moveTo(x + r, y); d.arc(x, y, r, 0, 7); }
+      }
+      d.fill();
+    }
+  }
+
+  function draw(x, y) {
+    ctx.drawImage(flat, 0, 0);
+    ctx.save();
+    ctx.shadowColor = 'rgba(35,40,42,.28)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#373E40'; ctx.beginPath(); ctx.arc(x, y, R + 12, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip();
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(dots, x - x * ZOOM, y - y * ZOOM, W * ZOOM, H * ZOOM);
+    ctx.restore();
+  }
+  view.addEventListener('pointermove', (e) => {
+    const r = view.getBoundingClientRect();
+    draw(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
+  });
+  draw(545, 235);
+}
+
+NAIF.fontsReady.then(() => {
+  for (const [id, b] of Object.entries(designButtons)) NAIF.artwork.paint($('canvas', b).getContext('2d'), 240, 160, { design: id });
+  drawWorkPlates();
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); drawWraps(); setupLoupe(); }
+  }, { rootMargin: '300px' });
+  io.observe($('.services'));
+});
+
+/* ---- quote form ---- */
+const form = $('#quote-form');
+const FINISHES = {
+  'Coffee cups & drinkware': ['Matte', 'Glossy', 'Metallic foil', 'Not sure yet'],
+  'Packaging': ['Matte', 'Spot UV', 'Foil stamping', 'Embossing', 'Not sure yet'],
+  'Stationery': ['Matte', 'Glossy', 'Foil stamping', 'Embossing', 'Not sure yet']
+};
+const value = (name) => form.elements[name].value;
+
+function renderFinishes(selected) {
+  const options = FINISHES[value('type')];
+  const pick = options.includes(selected) ? selected : options[1];
+  $('#finish-choices').replaceChildren(...options.map((o) => {
+    const label = document.createElement('label'); label.className = 'choice';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'finish'; input.value = o; input.checked = o === pick;
+    const span = document.createElement('span'); span.textContent = o;
+    label.append(input, span);
+    return label;
+  }));
+}
+function updateTicket() {
+  const q = Number(value('quantity'));
+  $('#t-qty').textContent = q > 0 ? q.toLocaleString('en') : '0';
+  $('#t-type').textContent = value('type');
+  $('#t-finish').textContent = value('finish');
+  $('#t-name').textContent = value('name').trim() || 'Your name';
+}
+const checks = {
+  qty: () => Number.isInteger(Number($('#qty').value)) && Number($('#qty').value) >= 1,
+  name: () => $('#name').value.trim().length > 0,
+  email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim())
+};
+function check(id) {
+  const ok = checks[id]();
+  $(`#${id}`).setAttribute('aria-invalid', String(!ok));
+  $(`#${id}-error`).hidden = ok;
+  return ok;
+}
+
+form.addEventListener('change', (e) => { if (e.target.name === 'type') renderFinishes(value('finish')); updateTicket(); });
+form.addEventListener('input', (e) => {
+  if (checks[e.target.id] && e.target.getAttribute('aria-invalid') === 'true') check(e.target.id);
+  updateTicket();
+});
+$$('[data-qty]').forEach((b) => b.addEventListener('click', () => { $('#qty').value = b.dataset.qty; check('qty'); updateTicket(); }));
+
+$$('[data-quote-active], [data-quote-product]').forEach((a) => a.addEventListener('click', () => {
+  const prod = a.dataset.quoteProduct || store.active;
+  const type = { cup: 'Coffee cups & drinkware', tumbler: 'Coffee cups & drinkware', box: 'Packaging', cards: 'Stationery' }[prod];
+  const finish = {
+    matte: 'Matte',
+    gloss: type === 'Packaging' ? 'Spot UV' : 'Glossy',
+    foil: type === 'Coffee cups & drinkware' ? 'Metallic foil' : 'Foil stamping'
+  }[store.looks[prod].finish];
+  form.elements.type.value = type;
+  renderFinishes(finish);
+  updateTicket();
+}));
+
+let brief = '';
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const bad = Object.keys(checks).filter((id) => !check(id));
+  if (bad.length) { $(`#${bad[0]}`).focus(); return; }
+  const data = Object.fromEntries(new FormData(form));
+  const button = $('#submit');
+  $('#form-error').hidden = true;
+  if (QUOTE_ENDPOINT) {
+    button.disabled = true; button.textContent = 'Sending…';
+    try {
+      const res = await fetch(QUOTE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!res.ok) throw new Error(res.status);
+    } catch {
+      $('#form-error').hidden = false;
+      return;
+    } finally {
+      button.disabled = false; button.textContent = 'Request my quote';
+    }
+  }
+  brief = [
+    `Product: ${data.type}`,
+    `Quantity: ${Number(data.quantity).toLocaleString('en')}`,
+    `Finish: ${data.finish}`,
+    `Name: ${data.name.trim()}`,
+    `Email: ${data.email.trim()}`,
+    data.notes.trim() && `Notes: ${data.notes.trim()}`
+  ].filter(Boolean).join('\n');
+  $('#confirm-title').textContent = QUOTE_ENDPOINT ? `Thanks, ${data.name.trim()}. We have your request.` : `Thanks, ${data.name.trim()}. Your quote request is ready.`;
+  $('#confirm-text').textContent = QUOTE_ENDPOINT ? `We'll reply to ${data.email.trim()}. Here is what you asked for.` : 'Here is the full brief. Copy it to keep a record or share it with your team.';
+  $('#confirm-brief').textContent = brief;
+  form.hidden = true;
+  $('#confirm').hidden = false;
+  $('#confirm').focus({ preventScroll: true });
+  $('#quote').scrollIntoView();
+});
+$('#copy-brief').addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  try { await navigator.clipboard.writeText(brief); button.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#confirm-brief')); button.textContent = 'Selected, now copy'; }
+  setTimeout(() => { button.textContent = 'Copy the brief'; }, 2200);
+});
+$('#new-quote').addEventListener('click', () => {
+  form.reset(); renderFinishes(); updateTicket();
+  $('#confirm').hidden = true; form.hidden = false;
+  $('#types input').focus();
+});
+
+renderFinishes(); updateTicket();
+$('#year').textContent = new Date().getFullYear();
+
+/* ---- scroll reveals ---- */
+const reveals = $$('.reveal');
+if (reveals.length) {
+  const rio = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-revealed'); rio.unobserve(e.target); }
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach((el) => rio.observe(el));
+}
+</script>
+
+<!-- ==================================================================
+     models.js
+     Procedural geometry and PBR materials for the four products.
+=================================================================== -->
+<script type="module" onerror="window.NAIF && NAIF.showFallback && NAIF.showFallback()">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const NAIF = window.NAIF;
+const TAU = Math.PI * 2;
+const { DESIGNS, paint } = NAIF.artwork;
+
+/* Surface values are [clearcoat, roughness, metalness] */
+const same = (v) => ({ base: v, ink: v, key: v });
+const FINISH = {
+  cup: {
+    matte: { base: [0, 0.88, 0], ink: [0, 0.84, 0], key: [0, 0.84, 0] },
+    gloss: { base: [0.55, 0.24, 0], ink: [0.65, 0.2, 0], key: [0.65, 0.2, 0] },
+    foil:  { base: [0, 0.86, 0], ink: [0, 0.82, 0], key: [0, 0.2, 0.9] }
+  },
+  tumbler: {
+    matte: { base: [0, 0.35, 0.6], ink: [0, 0.42, 0.25], key: [0, 0.45, 0.05] },
+    gloss: { base: [1, 0.22, 0.5], ink: [1, 0.22, 0.2], key: [1, 0.2, 0.05] },
+    foil: { base: [0, 0.38, 0.55], ink: [0, 0.42, 0.25], key: [0, 0.14, 1] }
+  },
+  box: {
+    matte: same([0, 0.85, 0]),
+    gloss: { base: [0, 0.85, 0], ink: [0, 0.82, 0], key: [1, 0.08, 0] },
+    foil: { base: [0, 0.85, 0], ink: [0, 0.82, 0], key: [0, 0.2, 0.9] }
+  },
+  cards: {
+    matte: same([0, 0.9, 0]),
+    gloss: same([1, 0.18, 0]),
+    foil: { base: [0, 0.88, 0], ink: [0, 0.85, 0], key: [0, 0.2, 0.9] }
+  }
+};
+
+/* ---- helpers ---- */
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+let grainCanvas;
+function grain(rx, ry) {
+  if (!grainCanvas) {
+    grainCanvas = makeCanvas(256, 256);
+    const ctx = grainCanvas.getContext('2d'), img = ctx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 108 + Math.random() * 44;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    for (let i = 0; i < 340; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256, a = Math.random() * TAU, l = 5 + Math.random() * 12;
+      ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(200,200,200,.18)' : 'rgba(60,60,60,.18)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(grainCanvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  return t;
+}
+
+/* A printable surface: colour canvas, data canvas and the material that uses them */
+function printSurface({ w, h, layout, quality, anisotropy, bump = 0, bumpRepeat = [6, 4] }) {
+  const W = Math.round(w * quality), H = Math.round(h * quality);
+  const colour = makeCanvas(W, H), data = makeCanvas(W >> 1, H >> 1);
+  const map = new THREE.CanvasTexture(colour), dataMap = new THREE.CanvasTexture(data);
+  map.colorSpace = THREE.SRGBColorSpace;
+  for (const t of [map, dataMap]) t.anisotropy = anisotropy;
+  const material = new THREE.MeshPhysicalMaterial({
+    map, roughnessMap: dataMap, metalnessMap: dataMap, clearcoatMap: dataMap,
+    roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.05
+  });
+  if (bump) { material.bumpMap = grain(...bumpRepeat); material.bumpScale = bump; }
+  return {
+    material,
+    apply(design, finish, spec) {
+      paint(colour.getContext('2d'), W, H, { design, layout, foil: finish === 'foil' });
+      paint(data.getContext('2d'), data.width, data.height, { design, layout, data: spec });
+      map.needsUpdate = dataMap.needsUpdate = true;
+    }
+  };
+}
+
+function plain(params = {}) { return new THREE.MeshPhysicalMaterial({ clearcoatRoughness: 0.05, ...params }); }
+function setPlain(material, colour, [coat, rough, metal]) {
+  material.color.set(colour);
+  material.clearcoat = coat; material.roughness = rough; material.metalness = metal;
+}
+function mesh(geometry, material, cast = true) {
+  const m = new THREE.Mesh(geometry, material);
+  m.castShadow = cast; m.receiveShadow = true;
+  return m;
+}
+
+/* Lathe profile builder. Extra points beside corners keep flat faces shading flat. */
+function profile(x, y) {
+  const pts = [new THREE.Vector2(x, y)];
+  const api = {
+    pts,
+    to(px, py) {
+      const l = pts[pts.length - 1];
+      if (Math.hypot(l.x - px, l.y - py) > 1e-4) pts.push(new THREE.Vector2(Math.max(0, px), py));
+      return api;
+    },
+    line(px, py) {
+      const l = pts[pts.length - 1], dx = px - l.x, dy = py - l.y, len = Math.hypot(dx, dy), e = Math.min(0.012, len * 0.2) / len;
+      api.to(l.x + dx * e, l.y + dy * e);
+      api.to(l.x + dx * (1 - e), l.y + dy * (1 - e));
+      return api.to(px, py);
+    },
+    arc(cx, cy, r, a0, a1, n = 12) {
+      for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; api.to(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      return api;
+    }
+  };
+  return api;
+}
+const lathe = (p, material, cast) => mesh(new THREE.LatheGeometry(p.pts, 128), material, cast);
+
+/* Soft contact shadow painted with canvas shadowBlur */
+function contactShadow(w, d, round, opacity = 0.62) {
+  const c = makeCanvas(256, 256), ctx = c.getContext('2d'), s = 158, o = (256 - s) / 2;
+  ctx.shadowColor = '#000'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 600; ctx.fillStyle = '#000';
+  ctx.beginPath();
+  if (round) ctx.arc(128 - 600, 128, s / 2, 0, TAU); else ctx.rect(o - 600, o, s, s);
+  ctx.fill();
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry((w * 256) / s, (d * 256) / s).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity, depthWrite: false })
+  );
+  m.position.y = 0.004; m.renderOrder = 2;
+  return m;
+}
+
+/* ---- 1. takeaway coffee cup with corrugated kraft sleeve & sip lid ---- */
+function createCoffeeCup(o) {
+  const group = new THREE.Group();
+
+  const surface = printSurface({ w: 2400, h: 1120, layout: 'wrap', ...o, bump: 0.16, bumpRepeat: [8, 6] });
+  const paperMat = plain({ roughness: 0.86, bumpMap: grain(6, 5), bumpScale: 0.14 });
+  const lidMat = plain({ color: '#141517', roughness: 0.54, metalness: 0.02, clearcoat: 0.06, clearcoatRoughness: 0.42 });
+  const holeMat = plain({ color: '#050607', roughness: 0.92 });
+  const edgeKraft = plain({ color: '#7D5533', roughness: 0.95 });
+
+  /* Cup body wall + rolled base & recessed underside */
+  const rBot = 0.495, rTop = 0.725, hCup = 2.15;
+  const rAt = (y) => rBot + (rTop - rBot) * (y / hCup);
+
+  const wall = mesh(new THREE.CylinderGeometry(rTop, rAt(0.036), hCup - 0.036, 128, 1, true, Math.PI / 2, TAU), surface.material);
+  wall.position.y = 0.036 + (hCup - 0.036) / 2;
+
+  const cupBase = lathe(
+    profile(0, 0.075).line(0.45, 0.075).line(0.478, 0.004)
+      .arc(0.487, 0.015, 0.015, -Math.PI / 2, 0.12, 8)
+      .line(rAt(0.038), 0.038).line(0.47, 0.038),
+    paperMat
+  );
+  const cupRim = lathe(
+    profile(rTop - 0.01, hCup - 0.03).line(rTop, hCup - 0.01)
+      .arc(rTop - 0.005, hCup, 0.018, -0.2, Math.PI * 1.05, 10)
+      .line(rTop - 0.035, hCup - 0.06),
+    paperMat, false
+  );
+
+  /* Corrugated kraft sleeve: real 3D fluted ribs + procedural kraft fiber canvas */
+  const y0 = 0.54, y1 = 1.46, hSleeve = y1 - y0, flutes = 72;
+  const rS0 = rAt(y0) + 0.021, rS1 = rAt(y1) + 0.021;
+  const sleeveGeo = new THREE.CylinderGeometry(rS1, rS0, hSleeve, flutes * 4, 6, true, Math.PI / 2, TAU);
+  const sPos = sleeveGeo.attributes.position;
+  for (let i = 0; i < sPos.count; i++) {
+    const vx = sPos.getX(i), vy = sPos.getY(i), vz = sPos.getZ(i);
+    const r = Math.hypot(vx, vz);
+    if (r > 0) {
+      const ang = Math.atan2(vx, vz);
+      const flute = Math.sin(ang * flutes) * 0.0085;
+      sPos.setX(i, vx + (vx / r) * flute);
+      sPos.setZ(i, vz + (vz / r) * flute);
+    }
+  }
+  sleeveGeo.computeVertexNormals();
+
+  const sleeveW = Math.round(1536 * o.quality), sleeveH = Math.round(512 * o.quality);
+  const sleeveCanvas = makeCanvas(sleeveW, sleeveH);
+  const sleeveTex = new THREE.CanvasTexture(sleeveCanvas);
+  sleeveTex.colorSpace = THREE.SRGBColorSpace;
+  sleeveTex.anisotropy = o.anisotropy;
+  const sleeveMat = new THREE.MeshPhysicalMaterial({
+    map: sleeveTex, roughness: 0.9, metalness: 0.02,
+    bumpMap: grain(10, 4), bumpScale: 0.38
+  });
+  const sleeve = mesh(sleeveGeo, sleeveMat);
+  sleeve.position.y = (y0 + y1) / 2;
+
+  /* Solid cardboard edge rims at top & bottom of the sleeve */
+  const sleeveBotCap = lathe(profile(rAt(y0) - 0.002, y0).line(rS0 + 0.008, y0).line(rS0 + 0.008, y0 + 0.01).line(rAt(y0 + 0.01), y0 + 0.01), edgeKraft, false);
+  const sleeveTopCap = lathe(profile(rAt(y1 - 0.01), y1 - 0.01).line(rS1 + 0.008, y1 - 0.01).line(rS1 + 0.008, y1).line(rAt(y1) - 0.002, y1), edgeKraft, false);
+  const sleeveGroup = new THREE.Group();
+  sleeveGroup.add(sleeve, sleeveBotCap, sleeveTopCap);
+
+  function paintSleeve() {
+    const ctx = sleeveCanvas.getContext('2d'), W = sleeveW, H = sleeveH;
+    ctx.fillStyle = '#B58657';
+    ctx.fillRect(0, 0, W, H);
+    /* Subtle valley shading synchronized with the 72 3D flutes */
+    for (let x = 0; x < W; x += 2) {
+      const u = x / W;
+      const shade = Math.sin(u * TAU * flutes);
+      ctx.fillStyle = shade < 0 ? `rgba(54, 30, 12, ${(-shade * 0.18).toFixed(3)})` : `rgba(255, 224, 188, ${(shade * 0.06).toFixed(3)})`;
+      ctx.fillRect(x, 0, 2, H);
+    }
+    /* Organic kraft pulp specks */
+    for (let i = 0; i < 900; i++) {
+      const px = ((i * 7919) % W), py = ((i * 4999) % H);
+      ctx.fillStyle = i % 3 ? 'rgba(84, 52, 24, 0.18)' : 'rgba(232, 198, 158, 0.12)';
+      ctx.fillRect(px, py, 2 + (i % 3), 1 + (i % 2));
+    }
+    sleeveTex.needsUpdate = true;
+  }
+  paintSleeve();
+
+  /* Molded black plastic dome sip lid */
+  const lid = lathe(
+    profile(0.735, 2.09)
+      .arc(0.768, 2.108, 0.018, -Math.PI / 2, 0.08, 8)
+      .line(0.785, 2.185)
+      .arc(0.768, 2.185, 0.017, 0, Math.PI / 2, 8)
+      .line(0.706, 2.208)
+      .line(0.642, 2.382)
+      .arc(0.610, 2.382, 0.032, 0, Math.PI * 0.85, 10)
+      .line(0.562, 2.342)
+      .line(0, 2.342),
+    lidMat
+  );
+
+  /* Raised front sip lip plateau + sip slot + breather pinhole */
+  const sipShape = new THREE.Shape();
+  const aSpan = 0.42, rOuter = 0.598, rInner = 0.45;
+  sipShape.absarc(0, 0, rOuter, Math.PI / 2 - aSpan, Math.PI / 2 + aSpan, false);
+  sipShape.absarc(0, 0, rInner, Math.PI / 2 + aSpan, Math.PI / 2 - aSpan, true);
+  sipShape.closePath();
+  const sipGeo = new THREE.ExtrudeGeometry(sipShape, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 5, curveSegments: 24 });
+  sipGeo.rotateX(-Math.PI / 2);
+  const sipLip = mesh(sipGeo, lidMat);
+  sipLip.position.y = 2.345;
+
+  const sipSlot = mesh(new RoundedBoxGeometry(0.145, 0.022, 0.05, 3, 0.01), holeMat, false);
+  sipSlot.position.set(0, 2.398, 0.525);
+  const ventHole = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 16), holeMat, false);
+  ventHole.position.set(0, 2.344, -0.34);
+
+  group.add(wall, cupBase, cupRim, sleeveGroup, lid, sipLip, sipSlot, ventHole, contactShadow(1.12, 1.12, true, 0.72));
+
+  return {
+    group, radius: 0.86, height: 2.46, view: { phi: 1.24, theta: -0.22 }, swing: 0.52,
+    apply(design, finish) {
+      const spec = FINISH.cup[finish], d = DESIGNS[design];
+      surface.apply(design, finish, spec);
+      setPlain(paperMat, d.trim, spec.base);
+      sleeveGroup.visible = design === 'classic';
+    }
+  };
+}
+
+/* ---- 2. insulated tumbler ---- */
+function createTumbler(o) {
+  const group = new THREE.Group();
+  const surface = printSurface({ w: 2400, h: 1516, layout: 'wrap', ...o, bump: 0.35, bumpRepeat: [9, 6] });
+  const steel = plain({ color: '#D5DADB', metalness: 1, roughness: 0.28 });
+  const plastic = plain({ color: '#16201D', roughness: 0.32, clearcoat: 0.5 });
+  const slider = plain({ color: '#EEF3F1', roughness: 0.4 });
+  const dark = plain({ color: '#050807', roughness: 0.9 });
+
+  const wall = mesh(new THREE.CylinderGeometry(0.76, 0.55, 2.6, 128, 1, true, Math.PI / 2, TAU), surface.material);
+  wall.position.y = 1.46;
+  const foot = lathe(profile(0, 0).line(0.5, 0).arc(0.5, 0.04, 0.04, -Math.PI / 2, 0, 8).line(0.55, 0.16), steel);
+  const collar = lathe(profile(0.76, 2.76).line(0.768, 2.85), steel);
+  const lid = lathe(
+    profile(0.755, 2.84).line(0.8, 2.84).line(0.805, 2.98).arc(0.765, 2.98, 0.04, 0, Math.PI / 2, 8)
+      .line(0.7, 3.02).line(0.665, 2.95).line(0, 2.95), plastic);
+  const track = mesh(new RoundedBoxGeometry(0.34, 0.016, 0.86, 3, 0.007), dark, false);
+  track.position.set(0, 2.955, 0.12);
+  const tab = mesh(new RoundedBoxGeometry(0.3, 0.075, 0.42, 5, 0.034), slider);
+  tab.position.set(0, 2.992, -0.04);
+  const ridge = mesh(new RoundedBoxGeometry(0.2, 0.03, 0.045, 3, 0.014), slider);
+  ridge.position.set(0, 3.035, 0.06);
+  group.add(wall, foot, collar, lid, track, tab, ridge, contactShadow(1.12, 1.12, true, 0.7));
+
+  return {
+    group, radius: 0.84, height: 3.05, view: { phi: 1.27, theta: 0.1 }, swing: 0.6,
+    apply(design, finish) { surface.apply(design, finish, FINISH.tumbler[finish]); }
+  };
+}
+
+/* ---- 3. mailer box ---- */
+function createBox(o) {
+  const group = new THREE.Group();
+  const top = printSurface({ w: 2048, h: 1492, layout: 'panel', ...o, bump: 0.5, bumpRepeat: [6, 4.4] });
+  const front = printSurface({ w: 1536, h: 362, layout: 'side', ...o, bump: 0.5, bumpRepeat: [6, 1.4] });
+  const board = plain({ bumpMap: grain(5, 3), bumpScale: 0.5 });
+  const lidBoard = plain({ bumpMap: grain(5, 3), bumpScale: 0.5 });
+  const kraft = plain({ color: '#B98A55', roughness: 0.95 });
+  const notchMat = plain({ roughness: 1 });
+
+  const body = mesh(new RoundedBoxGeometry(2.6, 0.88, 1.9, 4, 0.022), board);
+  body.position.y = 0.44;
+  const edge = mesh(new RoundedBoxGeometry(2.622, 0.024, 1.922, 3, 0.01), kraft);
+  edge.position.y = 0.886;
+  const lid = mesh(new RoundedBoxGeometry(2.64, 0.046, 1.94, 4, 0.018), lidBoard);
+  lid.position.y = 0.92;
+  const flap = mesh(new RoundedBoxGeometry(2.5, 0.62, 0.04, 4, 0.014), board);
+  flap.position.set(0, 0.595, 0.962);
+
+  const topPrint = mesh(new THREE.PlaneGeometry(2.6, 1.9).rotateX(-Math.PI / 2), top.material, false);
+  topPrint.position.y = 0.9445;
+  const frontPrint = mesh(new THREE.PlaneGeometry(2.46, 0.58), front.material, false);
+  frontPrint.position.set(0, 0.595, 0.9835);
+  const notch = mesh(new THREE.CircleGeometry(0.085, 40, 0, Math.PI), notchMat, false);
+  notch.position.set(0, 0.286, 0.985);
+  group.add(body, edge, lid, flap, topPrint, frontPrint, notch, contactShadow(2.6, 1.95, false, 0.7));
+
+  return {
+    group, radius: 1.6, height: 0.95, view: { phi: 0.92, theta: -0.42 }, swing: 0.4,
+    apply(design, finish) {
+      const spec = FINISH.box[finish], d = DESIGNS[design];
+      top.apply(design, finish, spec);
+      front.apply(design, finish, spec);
+      setPlain(board, d.side, spec.base);
+      setPlain(lidBoard, d.bg, spec.base);
+      notchMat.color.set(d.side).multiplyScalar(0.35);
+    }
+  };
+}
+
+/* ---- 4. business cards ---- */
+function createCards(o) {
+  const group = new THREE.Group();
+  const w = 2.1, d = 1.2, t = 0.026, count = 26, H = t * count, lean = 0.87;
+  const face = printSurface({ w: 1792, h: 1024, layout: 'panel', ...o, bump: 0.6, bumpRepeat: [5, 3] });
+  const back = printSurface({ w: 1792, h: 1024, layout: 'side', ...o, bump: 0.6, bumpRepeat: [5, 3] });
+  const paper = plain({ color: '#F6F4EE', roughness: 0.9, bumpMap: grain(5, 3), bumpScale: 0.5 });
+  const paint1 = plain({ roughness: 0.6 });
+
+  /* Stack with painted edges and small hand-squared offsets */
+  const stack = new THREE.InstancedMesh(new THREE.BoxGeometry(w, t * 0.93, d), [paint1, paint1, paper, paper, paint1, paint1], count);
+  stack.castShadow = stack.receiveShadow = true;
+  const dummy = new THREE.Object3D(), shade = new THREE.Color();
+  const wobble = (i, k) => Math.sin(i * 12.9898 + k * 78.233) * 0.5 + Math.sin(i * 4.137 + k) * 0.5;
+  for (let i = 0; i < count; i++) {
+    const last = i === count - 1 ? 0 : 1;
+    dummy.position.set(wobble(i, 1) * 0.022 * last, t * (i + 0.5), wobble(i, 2) * 0.016 * last);
+    dummy.rotation.y = wobble(i, 3) * 0.018 * last;
+    dummy.updateMatrix();
+    stack.setMatrixAt(i, dummy.matrix);
+    stack.setColorAt(i, shade.setScalar(0.8 + 0.2 * Math.abs(wobble(i, 4))));
+  }
+  const pile = new THREE.Group();
+  pile.position.set(-0.3, 0, -0.45);
+  const topPrint = mesh(new THREE.PlaneGeometry(w - 0.004, d - 0.004).rotateX(-Math.PI / 2), back.material, false);
+  topPrint.position.y = H + 0.001;
+  pile.add(stack, topPrint, contactShadow(w, d, false, 0.7));
+
+  /* One card leaning on the front edge of the stack */
+  const single = new THREE.Group();
+  const card = mesh(new THREE.BoxGeometry(w, d, t), [paint1, paint1, paint1, paint1, paper, paper]);
+  card.position.y = d / 2;
+  const facePrint = mesh(new THREE.PlaneGeometry(w - 0.004, d - 0.004), face.material, false);
+  facePrint.position.set(0, d / 2, t / 2 + 0.0012);
+  single.add(card, facePrint);
+  single.rotation.x = -lean;
+  single.position.set(0.42, 0.012, 0.2 + H * Math.tan(lean));
+  const under = contactShadow(w, 0.5, false, 0.5);
+  under.position.set(0.42, 0.005, 0.8);
+  group.add(pile, single, under);
+
+  return {
+    group, radius: 1.76, height: 0.85, view: { phi: 0.9, theta: 0.3 }, swing: 0.38,
+    apply(design, finish) {
+      const spec = FINISH.cards[finish];
+      face.apply(design, finish, spec);
+      back.apply(design, finish, spec);
+      paint1.color.set(DESIGNS[design].edge);
+    }
+  };
+}
+
+/* ---- turntable ---- */
+function createPedestal(theme) {
+  const group = new THREE.Group();
+  const deckMat = plain({ color: theme.pedestal, roughness: 0.68, metalness: 0.02, clearcoat: 0.05, clearcoatRoughness: 0.5 });
+  const deck = lathe(
+    profile(0, -0.26).line(1.94, -0.26).line(1.98, -0.22).line(1.98, -0.11).line(1.86, -0.09)
+      .line(1.9, -0.07).line(1.9, -0.045).arc(1.85, -0.045, 0.045, 0, Math.PI / 2, 10).line(0, 0),
+    deckMat
+  );
+  /* Split Charcoal & Crimson accent ring echoing the NAIF NP logo */
+  const leftArc = new THREE.Mesh(
+    new THREE.TorusGeometry(1.875, 0.011, 14, 64, Math.PI).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: '#373E40', metalness: 0.2, roughness: 0.45 })
+  );
+  leftArc.rotation.y = Math.PI / 2;
+  leftArc.position.y = -0.088;
+  const rightArc = new THREE.Mesh(
+    new THREE.TorusGeometry(1.875, 0.011, 14, 64, Math.PI).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: '#EC0909', metalness: 0.15, roughness: 0.4 })
+  );
+  rightArc.rotation.y = -Math.PI / 2;
+  rightArc.position.y = -0.088;
+
+  const tickMat = new THREE.MeshStandardMaterial({ color: theme.tick, roughness: 0.45, metalness: 0.35 });
+  const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.004, 0.009), tickMat, 72);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * TAU, len = i % 6 ? 0.045 : 0.1;
+    dummy.position.set(Math.cos(a) * (1.82 - len / 2), 0.001, Math.sin(a) * (1.82 - len / 2));
+    dummy.rotation.set(0, -a, 0);
+    dummy.scale.set(len, 1, 1);
+    dummy.updateMatrix();
+    ticks.setMatrixAt(i, dummy.matrix);
+  }
+  ticks.receiveShadow = true;
+  group.add(deck, leftArc, rightArc, ticks);
+  group.userData = { deckMat, tickMat };
+  return group;
+}
+
+/* ---- sweeping 3D NP brand ribbon (crimson red, slate charcoal & brushed silver) ---- */
+function createGoldRibbon() {
+  const geo = new THREE.PlaneGeometry(0.115, 0.072, 2, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    pos.setZ(i, (x * x - y * y) * 3.8);
+  }
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#FFFFFF', metalness: 0.42, roughness: 0.26, side: THREE.DoubleSide
+  });
+  const count = 190;
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  inst.castShadow = false;
+  inst.receiveShadow = false;
+
+  const palette = [new THREE.Color('#EC0909'), new THREE.Color('#373E40'), new THREE.Color('#D5D9DD'), new THREE.Color('#EC0909')];
+  const currentCols = palette.map((c) => c.clone());
+  const targetCols = palette.map((c) => c.clone());
+  const data = [];
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const seed = Math.sin(i * 12.9898) * 43758.5453;
+    const r1 = seed - Math.floor(seed);
+    const r2 = Math.sin(i * 78.233) * 0.5 + 0.5;
+    const r3 = Math.cos(i * 45.164) * 0.5 + 0.5;
+
+    const bx = (t - 0.5) * 7.6 + (r1 - 0.5) * 0.45;
+    const by = 1.65 - Math.sin((t - 0.1) * Math.PI * 1.15) * 0.65 + (0.5 - t) * 0.75 + (r2 - 0.5) * 0.85;
+    const bz = -1.35 - Math.cos(t * Math.PI) * 0.45 + (r3 - 0.5) * 0.75;
+    const s = 0.55 + r1 * 0.95;
+    const rx = r2 * TAU, ry = r3 * TAU, rz = r1 * TAU;
+    data.push({ bx, by, bz, rx, ry, rz, s, phase: i * 0.37, speed: 0.55 + r2 * 0.6 });
+
+    dummy.position.set(bx, by, bz);
+    dummy.rotation.set(rx, ry, rz);
+    dummy.scale.setScalar(s);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+    inst.setColorAt(i, currentCols[i % currentCols.length]);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+
+  return {
+    mesh: inst,
+    setColors(hexList) {
+      if (!hexList || !hexList.length) return;
+      for (let j = 0; j < targetCols.length; j++) targetCols[j].set(hexList[j % hexList.length]);
+    },
+    update(time, reveal = 1, dt = 0.016) {
+      const blend = Math.min(1, dt * 6);
+      let colorChanged = false;
+      for (let j = 0; j < currentCols.length; j++) {
+        if (Math.abs(currentCols[j].r - targetCols[j].r) + Math.abs(currentCols[j].g - targetCols[j].g) + Math.abs(currentCols[j].b - targetCols[j].b) > 0.002) {
+          currentCols[j].lerp(targetCols[j], blend);
+          colorChanged = true;
+        }
+      }
+      for (let i = 0; i < count; i++) {
+        const d = data[i];
+        dummy.position.set(
+          d.bx + Math.sin(time * 0.4 + d.phase) * 0.08,
+          d.by + Math.cos(time * 0.5 + d.phase) * 0.07,
+          d.bz
+        );
+        dummy.rotation.set(
+          d.rx + time * 0.25 * d.speed,
+          d.ry + time * 0.32 * d.speed,
+          d.rz + Math.sin(time * 0.6 + d.phase) * 0.3
+        );
+        dummy.scale.setScalar(d.s * reveal);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+        if (colorChanged) inst.setColorAt(i, currentCols[i % currentCols.length]);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      if (colorChanged && inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    }
+  };
+}
+
+NAIF.models = { cup: createCoffeeCup, tumbler: createTumbler, box: createBox, cards: createCards, createPedestal, createGoldRibbon, contactShadow };
+</script>
+
+<!-- ==================================================================
+     main.js
+     Renderer, lighting, studio environment, camera framing, loop.
+=================================================================== -->
+<script type="module" onerror="window.NAIF && NAIF.showFallback && NAIF.showFallback()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const NAIF = window.NAIF;
+const { store, models: factory } = NAIF;
+const $ = (s) => document.querySelector(s);
+const hero = $('#showcase'), canvas = $('#stage'), header = $('#header');
+const copy = $('#copy'), pills = $('#pills'), panel = $('#panel');
+const wide = matchMedia('(min-width: 900px)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function createRenderer() {
+  try {
+    return new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch { return null; }
+}
+
+/* Calibrated dark-wall studio softboxes so blacks stay rich and matte finishes look natural */
+function studioEnvironment(renderer) {
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.BoxGeometry(18, 12, 18), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.16, 0.17, 0.19), side: THREE.BackSide })));
+  const softbox = (w, h, x, y, z, power, tint = [1, 1, 1]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...tint).multiplyScalar(power), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0);
+    room.add(m);
+  };
+  softbox(5.2, 3.6, 0.01, 5.8, 0.8, 1.8, [1, 1, 1]);
+  softbox(1.8, 6.8, -6.2, 1.8, 2.2, 2.6, [0.97, 0.98, 1]);
+  softbox(1.2, 6.8, 6.4, 1.4, 1.0, 2.4, [1, 0.97, 0.96]);
+  softbox(7.2, 2.2, 0, 4.6, -6.6, 2.0, [1, 0.98, 0.98]);
+  softbox(3.8, 1.8, 2.2, 3.4, 7.4, 1.4, [1, 1, 1]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const target = pmrem.fromScene(room, 0.025);
+  pmrem.dispose();
+  room.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return target.texture;
+}
+
+function makeRadialSprite(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d'), g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (const [offset, color] of stops) g.addColorStop(offset, color);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function start() {
+  const renderer = createRenderer();
+  if (!renderer) { clearTimeout(NAIF.fallbackTimer); NAIF.showFallback(); return; }
+
+  const small = Math.min(innerWidth, innerHeight) < 768;
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#F3F5F7');
+  scene.fog = new THREE.FogExp2('#F3F5F7', 0.018);
+  scene.environment = studioEnvironment(renderer);
+  scene.environmentIntensity = 0.42;
+
+  /* Crisp studio key, fill & rim lighting (natural contrast, zero washout) */
+  const key = new THREE.DirectionalLight('#FFFFFF', 2.0);
+  key.position.set(3.8, 6.8, 4.4);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  key.shadow.radius = 4;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.022;
+  Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.8, bottom: -3.4, near: 1, far: 17 });
+  const fill = new THREE.DirectionalLight('#F4F6F8', 0.58);
+  fill.position.set(-5.2, 2.2, 3.8);
+  const rim = new THREE.DirectionalLight('#FFE4E4', 1.25);
+  rim.position.set(-3.8, 4.2, -5.6);
+  const hemi = new THREE.HemisphereLight('#FFFFFF', '#D8DDE2', 0.48);
+  scene.add(key, fill, rim, hemi);
+
+  /* Soft studio backdrop halo behind the turntable */
+  const lightHaloTex = makeRadialSprite([[0, 'rgba(255, 255, 255, 0.9)'], [0.5, 'rgba(247, 248, 250, 0.4)'], [1, 'rgba(243, 245, 247, 0)']]);
+  const darkHaloTex = makeRadialSprite([[0, 'rgba(42, 47, 54, 0.7)'], [0.5, 'rgba(24, 28, 32, 0.35)'], [1, 'rgba(17, 20, 23, 0)']]);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: lightHaloTex, transparent: true, depthWrite: false, fog: false
+  }));
+  halo.position.set(0, 1.35, -3.5);
+  halo.scale.set(16, 12, 1);
+  scene.add(halo);
+
+  /* Subtle crimson & silver micro-dust motes */
+  const moteCount = 48;
+  const motePos = new Float32Array(moteCount * 3);
+  const moteSeed = new Float32Array(moteCount);
+  for (let i = 0; i < moteCount; i++) {
+    const r = 1.0 + Math.random() * 2.8, a = Math.random() * Math.PI * 2;
+    motePos[i * 3] = Math.cos(a) * r;
+    motePos[i * 3 + 1] = 0.2 + Math.random() * 3.5;
+    motePos[i * 3 + 2] = Math.sin(a) * r;
+    moteSeed[i] = Math.random() * Math.PI * 2;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+    size: 0.045,
+    map: makeRadialSprite([[0, 'rgba(236, 9, 9, 0.65)'], [0.45, 'rgba(140, 146, 150, 0.28)'], [1, 'rgba(140, 146, 150, 0)']]),
+    transparent: true, opacity: 0.36, depthWrite: false
+  }));
+  scene.add(motes);
+
+  /* Sweeping 3D confetti ribbon */
+  const goldRibbon = factory.createGoldRibbon();
+  scene.add(goldRibbon.mesh);
+
+  /* Matte studio floor fading smoothly into background */
+  const fade = document.createElement('canvas'); fade.width = fade.height = 256;
+  const fctx = fade.getContext('2d'), grad = fctx.createRadialGradient(128, 128, 18, 128, 128, 128);
+  grad.addColorStop(0, '#e6e6e6'); grad.addColorStop(0.42, '#707070'); grad.addColorStop(1, '#000');
+  fctx.fillStyle = grad; fctx.fillRect(0, 0, 256, 256);
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(9.5, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: '#F1F3F5', roughness: 0.92, metalness: 0, transparent: true, alphaMap: new THREE.CanvasTexture(fade), depthWrite: false })
+  );
+  floor.position.y = -0.26;
+  floor.receiveShadow = true;
+  const floorShadow = factory.contactShadow(4.1, 4.1, true, 0.26);
+  floorShadow.position.y = -0.256;
+  floorShadow.renderOrder = 1;
+  scene.add(floor, floorShadow);
+
+  const turntable = new THREE.Group();
+  const pedestal = factory.createPedestal({ pedestal: css('--studio-pedestal') || '#F8F9FA', tick: css('--studio-tick') || '#8C9296' });
+  turntable.add(pedestal);
+  scene.add(turntable);
+
+  function apply3DTheme(dark) {
+    const bg = dark ? '#111417' : '#F3F5F7';
+    scene.background.set(bg);
+    scene.fog.color.set(bg);
+    floor.material.color.set(dark ? '#14171A' : '#F1F3F5');
+    floorShadow.material.opacity = dark ? 0.6 : 0.26;
+    hemi.color.set(dark ? '#DCE2E8' : '#FFFFFF');
+    hemi.groundColor.set(dark ? '#0B0D0F' : '#D8DDE2');
+    hemi.intensity = dark ? 0.36 : 0.48;
+    rim.intensity = dark ? 1.85 : 1.25;
+    halo.material.map = dark ? darkHaloTex : lightHaloTex;
+    halo.material.needsUpdate = true;
+    pedestal.userData.deckMat.color.set(dark ? '#202429' : '#F8F9FA');
+    pedestal.userData.tickMat.color.set(dark ? '#788087' : '#8C9296');
+  }
+  apply3DTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+  window.addEventListener('naif:theme', (e) => apply3DTheme(e.detail.dark));
+
+  /* ---- products, built on demand ---- */
+  const products = {};
+  const options = { quality: small ? 0.62 : 1, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) };
+  function ensure(id) {
+    if (!products[id]) {
+      const p = factory[id](options);
+      p.shown = 0; p.group.visible = false; p.look = '';
+      products[id] = p;
+      turntable.add(p.group);
+    }
+    const p = products[id], { design, finish } = store.looks[id];
+    const look = `${design}/${finish}/${design === 'custom' ? store.version : ''}`;
+    if (p.look !== look) { p.apply(design, finish); p.look = look; }
+    return p;
+  }
+
+  /* ---- camera and controls ---- */
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 60);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.enablePan = false;
+  controls.rotateSpeed = 0.75;
+  controls.minPolarAngle = 0.3;
+  controls.maxPolarAngle = Math.PI / 2 - 0.07;
+  canvas.style.touchAction = 'pan-y'; /* sideways drag turns the model, vertical swipe scrolls the page */
+  hero.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.stopPropagation(); }, { capture: true, passive: true });
+
+  const goal = { fit: 9, y: 1, ox: 0, oy: 0 }, now = { fit: 0, y: 1, ox: 0, oy: 0 };
+  let W = 1, H = 1, angleGoal = null, zoomGoal = null, turning = !calm.matches, dragging = false, swingTime = 0;
+  let ptrX = 0, ptrY = 0, ptrSmoothX = 0, ptrSmoothY = 0;
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    ptrX = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ptrY = ((e.clientY - r.top) / r.height) * 2 - 1;
+  });
+  hero.addEventListener('pointerleave', () => { ptrX = 0; ptrY = 0; });
+
+  /* Rotating Product Showcase Preloader State */
+  const LOAD_DURATION = 3.6;
+  const PRODUCT_PALETTES = {
+    cup:     ['#B68656', '#EC0909', '#373E40', '#E2E5E8'],
+    tumbler: ['#373E40', '#8C9296', '#EC0909', '#E6E9EC'],
+    box:     ['#EC0909', '#D5D9DD', '#373E40', '#EC0909'],
+    cards:   ['#2B3134', '#D5D9DD', '#EC0909', '#8C9296']
+  };
+  const LOAD_STEPS = [
+    { id: 'cup',     label: 'Coffee Cup' },
+    { id: 'tumbler', label: 'Tumbler' },
+    { id: 'box',     label: 'Packaging Box' },
+    { id: 'cards',   label: 'Foil Cards' }
+  ];
+  let isLoading = !calm.matches, loadElapsed = 0, lastLoadStep = -1, loadProdId = 'cup';
+  const preDesignEl = $('#preloader-design'), preBarEl = $('#preloader-bar'), prePctEl = $('#preloader-pct');
+
+  function finishLoading() {
+    if (!isLoading) return;
+    isLoading = false;
+    controls.enabled = true;
+    document.body.classList.remove('is-loading');
+    for (const id in products) {
+      const p = products[id];
+      p.shown = id === store.active ? 1 : 0;
+      p.group.visible = p.shown > 0;
+      p.group.scale.setScalar(1);
+      p.group.position.y = 0;
+      p.group.rotation.y = 0;
+    }
+    goldRibbon.setColors(PRODUCT_PALETTES[store.active]);
+    turntable.rotation.y = ((turntable.rotation.y % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    if (turntable.rotation.y > Math.PI) turntable.rotation.y -= Math.PI * 2;
+    frame();
+    const p = products[store.active];
+    if (p) { angleGoal = { ...p.view }; zoomGoal = 1; }
+  }
+  $('#preloader-skip').addEventListener('click', finishLoading);
+  controls.enabled = !isLoading;
+  if (!isLoading) document.body.classList.remove('is-loading');
+
+  /* Fit the active product into the area the UI leaves free */
+  function frame() {
+    const box = hero.getBoundingClientRect(), at = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top };
+    };
+    const isMobile = !wide.matches;
+    if (box.width !== W || box.height !== H) {
+      W = box.width; H = box.height;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      camera.fov = W < 768 ? 34 : 30;
+    }
+    const panelOpen = !panel.classList.contains('is-minimized');
+    const top = header.offsetHeight + (isMobile ? 10 : 8), bottom = at(pills).top - (isMobile ? 14 : 12);
+    const left = wide.matches ? at(copy).right + 20 : (panelOpen ? 10 : 14);
+    const right = panelOpen ? at(panel).left - (isMobile ? 10 : 20) : W - (wide.matches ? 24 : 14);
+    const freeW = Math.max(150, right - left), freeH = Math.max(150, bottom - top);
+    const cx = left + freeW / 2, cy = top + freeH / 2;
+    hero.style.setProperty('--stage-x', `${cx}px`);
+    hero.style.setProperty('--stage-y', `${cy}px`);
+
+    const p = products[store.active];
+    if (!p) return;
+    const tan = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const tall = p.height * Math.sin(p.view.phi) + 2 * p.radius * Math.cos(p.view.phi);
+    const padW = isMobile ? 0.86 : 0.92, padH = isMobile ? 0.78 : 0.86, extraR = isMobile ? 0.65 : 0.5;
+    goal.fit = Math.max((2 * p.radius * H) / (freeW * padW * tan), (tall * H) / (freeH * padH * tan)) + p.radius * extraR;
+    goal.y = p.height / 2;
+    goal.ox = W / 2 - cx;
+    goal.oy = H / 2 - cy;
+  }
+  $('#panel-min').addEventListener('click', () => requestAnimationFrame(frame));
+
+  function sync() {
+    const id = store.active, changed = sync.id !== id;
+    const p = ensure(id);
+    if (!isLoading) goldRibbon.setColors(PRODUCT_PALETTES[id]);
+    frame();
+    if (changed) {
+      sync.id = id;
+      angleGoal = { ...p.view };
+      zoomGoal = 1;
+    }
+  }
+
+  /* ---- input ---- */
+  controls.addEventListener('start', () => { dragging = true; angleGoal = null; zoomGoal = null; });
+  controls.addEventListener('end', () => { dragging = false; });
+  canvas.addEventListener('keydown', (e) => {
+    const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    angleGoal = { phi: s.phi, theta: (angleGoal ? angleGoal.theta : s.theta) + dir * 0.4 };
+  });
+  const turnButtons = document.querySelectorAll('[data-view="turn"]');
+  function showTurn() {
+    turnButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(turning));
+      btn.querySelector('.i-pause').style.display = turning ? '' : 'none';
+      btn.querySelector('.i-play').style.display = turning ? 'none' : '';
+    });
+  }
+  turnButtons.forEach((btn) => btn.querySelector('.i-play').removeAttribute('hidden'));
+  showTurn();
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    const zoom = camera.position.distanceTo(controls.target) / now.fit;
+    const action = b.dataset.view;
+    if (action === 'in') zoomGoal = Math.max(0.62, (zoomGoal ?? zoom) * 0.82);
+    if (action === 'out') zoomGoal = Math.min(1.45, (zoomGoal ?? zoom) / 0.82);
+    if (action === 'reset') { zoomGoal = 1; angleGoal = { ...products[store.active].view }; }
+    if (action === 'turn') { turning = !turning; showTurn(); }
+  }));
+
+  /* ---- loop ---- */
+  const clock = new THREE.Clock(), sph = new THREE.Spherical(), off = new THREE.Vector3();
+  const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+
+  function tick() {
+    const dt = Math.min(clock.getDelta(), 0.05), ease = calm.matches ? 1 : 1 - Math.exp(-dt * 4.8);
+
+    if (isLoading) {
+      loadElapsed += dt;
+      const p = Math.min(1, loadElapsed / LOAD_DURATION);
+      const step = Math.min(LOAD_STEPS.length - 1, Math.floor(p * LOAD_STEPS.length));
+      if (step !== lastLoadStep) {
+        lastLoadStep = step;
+        const item = LOAD_STEPS[step];
+        loadProdId = item.id;
+        ensure(item.id);
+        goldRibbon.setColors(PRODUCT_PALETTES[item.id]);
+        preDesignEl.textContent = item.label;
+      }
+      const pct = Math.round(p * 100);
+      preBarEl.style.width = `${pct}%`;
+      prePctEl.textContent = `${pct}%`;
+      for (const id in products) {
+        const prod = products[id], active = id === loadProdId;
+        prod.shown = active ? 1 : 0;
+        prod.group.visible = active;
+        if (active) {
+          prod.group.scale.setScalar(1);
+          prod.group.position.y = 0;
+          prod.group.rotation.y = 0;
+        }
+      }
+      turntable.rotation.y += dt * 2.15;
+      if (p >= 1) finishLoading();
+    } else {
+      /* Outgoing product leaves before the next one arrives */
+      let clear = true;
+      for (const id in products) if (id !== store.active && products[id].shown > 0) clear = false;
+      for (const id in products) {
+        const p = products[id], active = id === store.active;
+        if (calm.matches) p.shown = active ? 1 : 0;
+        else if (!active) p.shown = Math.max(0, p.shown - dt / 0.22);
+        else if (clear) p.shown = Math.min(1, p.shown + dt / 0.9);
+        p.group.visible = p.shown > 0;
+        if (p.group.visible) {
+          const k = active ? easeOut(p.shown) : p.shown;
+          p.group.scale.setScalar(Math.max(0.001, k));
+          p.group.position.y = active ? (1 - k) * 0.16 : -(1 - k) * 0.12;
+          p.group.rotation.y = (1 - k) * (active ? -1.8 : 0.9);
+        }
+      }
+
+      if (turning && !dragging) swingTime += dt;
+      const swing = products[store.active].swing;
+      const wanted = Math.sin(swingTime * 0.42) * swing;
+      turntable.rotation.y += (wanted - turntable.rotation.y) * Math.min(1, dt * 4);
+    }
+
+    /* Sweeping 3D confetti ribbon, light parallax & drifting motes */
+    if (!calm.matches) {
+      goldRibbon.update(clock.elapsedTime, 1, dt);
+      ptrSmoothX += (ptrX - ptrSmoothX) * Math.min(1, dt * 3.5);
+      ptrSmoothY += (ptrY - ptrSmoothY) * Math.min(1, dt * 3.5);
+      key.position.set(3.8 + ptrSmoothX * 0.55, 6.8 - ptrSmoothY * 0.35, 4.4);
+      rim.position.set(-3.8 - ptrSmoothX * 0.45, 4.2 + ptrSmoothY * 0.25, -5.6);
+
+      const pos = moteGeo.attributes.position;
+      const t = clock.elapsedTime;
+      for (let i = 0; i < moteCount; i++) {
+        let y = pos.getY(i) + dt * 0.045;
+        if (y > 3.75) y = 0.15;
+        pos.setY(i, y);
+        pos.setX(i, pos.getX(i) + Math.sin(t * 0.45 + moteSeed[i]) * dt * 0.025);
+      }
+      pos.needsUpdate = true;
+    } else {
+      goldRibbon.update(0, 1, 1);
+    }
+
+    /* Camera: centered close-up during loading, then glides to hero framing */
+    off.copy(camera.position).sub(controls.target);
+    sph.setFromVector3(off);
+    const loadProd = products[loadProdId] || products[store.active];
+    const tan = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const loadTall = loadProd.height * Math.sin(1.18) + 2 * loadProd.radius * Math.cos(1.18);
+    const sW = Math.max(1, W), sH = Math.max(1, H);
+    const loadFit = Math.max((2 * loadProd.radius * sH) / (sW * 0.78 * tan), (loadTall * sH) / (sH * 0.62 * tan)) + loadProd.radius * 0.55;
+    const targetFit = isLoading ? loadFit : goal.fit;
+    const targetY = isLoading ? loadProd.height / 2 : goal.y;
+    const targetOx = isLoading ? 0 : goal.ox;
+    const targetOy = isLoading ? 0 : goal.oy;
+    let zoom = sph.radius / now.fit;
+    now.fit += (targetFit - now.fit) * ease;
+    now.y += (targetY - now.y) * ease;
+    now.ox += (targetOx - now.ox) * ease;
+    now.oy += (targetOy - now.oy) * ease;
+    if (!isLoading && zoomGoal !== null) {
+      zoom += (zoomGoal - zoom) * ease;
+      if (Math.abs(zoomGoal - zoom) < 0.002) zoomGoal = null;
+    }
+    if (!isLoading && angleGoal) {
+      const dTheta = Math.atan2(Math.sin(angleGoal.theta - sph.theta), Math.cos(angleGoal.theta - sph.theta));
+      const dPhi = angleGoal.phi - sph.phi;
+      sph.theta += dTheta * ease; sph.phi += dPhi * ease;
+      if (Math.abs(dTheta) + Math.abs(dPhi) < 0.003) angleGoal = null;
+    }
+    sph.radius = now.fit * (isLoading ? 1 : zoom);
+    sph.makeSafe();
+    controls.target.set(0, now.y, 0);
+    camera.position.setFromSpherical(sph).add(controls.target);
+    halo.position.copy(controls.target).addScaledVector(off.copy(camera.position).sub(controls.target).normalize(), -4.8);
+    halo.position.y = 1.35;
+    controls.minDistance = now.fit * 0.6;
+    controls.maxDistance = now.fit * 1.5;
+    camera.setViewOffset(W, H, now.ox, now.oy, W, H);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  /* ---- go ---- */
+  sync();
+  Object.assign(now, goal);
+  const startView = products[store.active].view;
+  if (calm.matches) {
+    sph.set(now.fit, startView.phi, startView.theta);
+  } else if (isLoading) {
+    const p0 = products.cup;
+    const tan0 = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const tall0 = p0.height * Math.sin(1.18) + 2 * p0.radius * Math.cos(1.18);
+    now.fit = Math.max((2 * p0.radius * H) / (W * 0.78 * tan0), (tall0 * H) / (H * 0.62 * tan0)) + p0.radius * 0.55;
+    now.ox = 0; now.oy = 0;
+    sph.set(now.fit, 1.18, -0.15);
+  } else {
+    sph.set(now.fit * 1.24, startView.phi + 0.08, startView.theta - 1.05);
+    angleGoal = { ...startView };
+    zoomGoal = 1;
+  }
+  controls.target.set(0, now.y, 0);
+  camera.position.setFromSpherical(sph).add(controls.target);
+
+  store.onChange(sync);
+  const ro = new ResizeObserver(frame);
+  [hero, copy, pills, panel].forEach((el) => ro.observe(el));
+  addEventListener('resize', frame);
+  new IntersectionObserver(([e]) => {
+    clock.getDelta();
+    renderer.setAnimationLoop(e.isIntersecting ? tick : null);
+  }).observe(hero);
+
+  NAIF.ready = true;
+  clearTimeout(NAIF.fallbackTimer);
+  $('#stage-message').hidden = true;
+  canvas.classList.add('is-ready');
+
+  /* Build the other products while the page is idle */
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 250));
+  const queue = Object.keys(store.looks);
+  (function next() {
+    const id = queue.shift();
+    if (id) idle(() => { ensure(id); next(); });
+  })();
+}
+
+if (factory) NAIF.fontsReady.then(start).catch((err) => { console.warn('3D preview unavailable:', err); NAIF.showFallback(); });
+</script>
+</body>
+</html>
